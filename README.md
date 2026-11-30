@@ -1,6 +1,6 @@
 # svelte-tooltip-gca
 
-<img src="static/favicon.png" height="80" alt="svelte-tooltip-gca logo">
+<img src="static/showcase.gif" width="1100" alt="Showcase of svelte-tooltip-gca: tooltips appearing on all four placements with a custom Svelte orange theme">
 
 Modern, theme-aware tooltips for **Svelte 5** as a simple action:
 

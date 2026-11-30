@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Animated showcase GIF at the top of README.
+
 ### Changed
 
 - Added to Demo code blocks appropriate syntax highlighting.
