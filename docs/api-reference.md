@@ -18,10 +18,10 @@ Attach it with `use:tooltip`. The parameter is `TooltipParams`, which is `string
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `content` | `string` | empty string | Tooltip text. Required in the object form. An empty value shows no tooltip. |
-| `html` | `boolean` | `false` | Render `content` as HTML instead of text. Trusted content only. See the warning in [Examples](examples). |
+| `html` | `boolean` | `false` | Render `content` as HTML instead of text. Trusted content only. See the warning in [Examples](examples.md). |
 | `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Preferred side of the target. Viewport fit may choose another side. |
 | `overflowBehavior` | `'shift' \| 'flip'` | `'shift'` | Viewport overflow strategy. `'shift'` keeps the preferred side and slides the panel. `'flip'` tries the opposite side, then the perpendicular sides. |
-| `theme` | `'auto' \| 'light' \| 'dark' \| TooltipTheme` | `'auto'` | Theme mode, or a partial custom theme object merged over a built-in base. See [Theming](theming). |
+| `theme` | `'auto' \| 'light' \| 'dark' \| TooltipTheme` | `'auto'` | Theme mode, or a partial custom theme object merged over a built-in base. See [Theming](theming.md). |
 | `offset` | `number` | `8` | Gap in pixels between the target and the panel. Non-finite values fall back to `8`. |
 | `delay` | `number` | `120` | Milliseconds before the tooltip appears after the trigger. Values at or below `0` show immediately. Touch triggers bypass this delay. |
 | `hideDelay` | `number` | `80` | Milliseconds before the tooltip hides after the trigger ends. Values at or below `0` hide immediately. |
@@ -57,7 +57,7 @@ Definitions in brief:
 * `TooltipPlacement`: `'top' | 'bottom' | 'left' | 'right'`.
 * `TooltipOverflowBehavior`: `'shift' | 'flip'`.
 * `TooltipThemeMode`: `'auto' | 'light' | 'dark'`.
-* `TooltipTheme`: partial object with the fields listed in [Theming](theming). Every field is optional.
+* `TooltipTheme`: partial object with the fields listed in [Theming](theming.md). Every field is optional.
 * `TooltipOptions`: the full options object. Only `content` is required.
 * `TooltipParams`: `string | TooltipOptions`.
 * `ResolvedTooltipOptions`: the options object after defaults are applied. Exported for library authors and tests. Most applications never need it.
@@ -70,7 +70,7 @@ import { lightTheme, darkTheme, detectDarkMode, resolveTheme } from 'svelte-tool
 
 * `lightTheme`: complete theme object for light pages. Its panel is dark coloured for contrast. Type `Required<TooltipTheme>`.
 * `darkTheme`: complete theme object for dark pages. Its panel is light coloured for contrast. Type `Required<TooltipTheme>`.
-* `detectDarkMode(): boolean`: reports whether the current page counts as dark, using the detection order in [Theming](theming). Returns `false` outside a browser.
+* `detectDarkMode(): boolean`: reports whether the current page counts as dark, using the detection order in [Theming](theming.md). Returns `false` outside a browser.
 * `resolveTheme(theme: TooltipThemeMode | TooltipTheme): Required<TooltipTheme>`: resolves a mode or a partial custom object into a complete theme. Custom objects merge over the base chosen by `detectDarkMode()`. Explicit `undefined` values in a custom object are ignored. Numeric `arrowSize` and `maxWidth` values become pixel strings.
 
 ## Lifecycle
@@ -89,6 +89,6 @@ The panel is created imperatively and appended to `document.body`. It is not a S
 * Content class: `svelte-tooltip-gca__content`.
 * Arrow class: `svelte-tooltip-gca__arrow`.
 * Attributes on the panel: `data-show`, `data-placement`, `data-overflow`, `data-anchor`, and `data-animation`.
-* CSS variables: the `--stt-*` variables listed in [Theming](theming).
+* CSS variables: the `--stt-*` variables listed in [Theming](theming.md).
 
-See [Theming](theming) for how the built-in stylesheet and custom CSS interact.
+See [Theming](theming.md) for how the built-in stylesheet and custom CSS interact.

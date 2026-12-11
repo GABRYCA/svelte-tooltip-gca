@@ -3,7 +3,7 @@ title: Examples
 description: Copy ready Svelte 5 patterns for icon buttons, form help, disabled controls, reactive content, trusted markup, custom themes, long press, and wrapper components.
 ---
 
-Copy ready patterns. Every snippet assumes Svelte 5. Options are explained in the [API reference](api-reference).
+Copy ready patterns. Every snippet assumes Svelte 5. Options are explained in the [API reference](api-reference.md).
 
 ## Icon button with an accessible name
 
@@ -138,7 +138,7 @@ Warning: with `html: true` the string is assigned as markup. Never pass untruste
 <button use:tooltip={{ content: 'All good', theme: success, arrow: false }}>Success pill</button>
 ```
 
-More theme fields and defaults live in [Theming](theming).
+More theme fields and defaults live in [Theming](theming.md).
 
 ## Long press on touch devices
 
@@ -223,4 +223,4 @@ Usage:
 </button>
 ```
 
-For the mechanics behind edge behaviour, see [Placement and positioning](placement-and-positioning).
+For the mechanics behind edge behaviour, see [Placement and positioning](placement-and-positioning.md).

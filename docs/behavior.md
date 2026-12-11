@@ -3,7 +3,7 @@ title: Interaction behaviour
 description: How hover, focus, tap, long press, Escape, clicks, delays, animation, reduced motion, and callbacks open and close tooltips.
 ---
 
-This page describes what opens the tooltip, what closes it, and the timing behind each path. Options referenced here are defined in the [API reference](api-reference).
+This page describes what opens the tooltip, what closes it, and the timing behind each path. Options referenced here are defined in the [API reference](api-reference.md).
 
 ## Triggers by input type
 

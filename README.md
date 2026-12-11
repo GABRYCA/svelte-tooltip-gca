@@ -68,9 +68,9 @@ Peer dependency: `svelte` ^5.0.0. Zero runtime dependencies. Works on Node.js (n
 
 ## Documentation
 
-Full documentation lives in the [`docs`](docs/index.mdx) folder.
+Full documentation lives in the [`docs`](docs/index.md) folder.
 
-Start with the [introduction](docs/index.mdx) or jump straight to [Getting started](docs/getting-started.mdx) and the [API reference](docs/api-reference.mdx).
+Start with the [introduction](docs/index.md) or jump straight to [Getting started](docs/getting-started.md) and the [API reference](docs/api-reference.md).
 
 ---
 

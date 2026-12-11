@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed broken documentation links on GitHub. Docs pages are now plain Markdown files and internal links use `.md` file paths, which resolve in the repository and return the Markdown representation of the target page on Docs7. Extensionless links 404 on GitHub, and `.mdx` links 404 on Docs7.
+
 ## [1.1.1] - 2026-12-11
 
 ### Added
 
 - Animated showcase GIF at the top of README.
-- A `docs` folder with MDX documentation pages for people and AI assistants: introduction, getting started, API reference, theming, placement and positioning, interaction behaviour, accessibility, examples, troubleshooting, FAQ, and a development guide. Every page carries frontmatter with a title and a description.
+- A `docs` folder with Markdown documentation pages for people and AI assistants: introduction, getting started, API reference, theming, placement and positioning, interaction behaviour, accessibility, examples, troubleshooting, FAQ, and a development guide. Every page carries frontmatter with a title and a description.
 - Docs7 readiness through `docs/docs.json`: site name, primary colour, favicon, grouped navigation matching the documentation pages, sidebar filtering, page timestamps, Markdown instructions for AI agents, agent setup prompts (Context7 library prompt and llms-full.txt link), and organisation structured data. Publishing a Docs7 site from the `docs` folder on the `master` branch builds on every push and refreshes the Context7 library after each successful build.
 - A root `context7.json` that sets the Context7 project title and description, restricts parsing to the `docs` folder (the root README stays included), and records usage rules for coding agents (action import form, placement as a preference, trusted markup only for `html: true`, and `aria-label` guidance for icon buttons).
 - A GitHub Actions workflow (`.github/workflows/context7-refresh.yml`) that calls the Context7 refresh endpoint when documentation related files change on `master`. The step runs only when the `CONTEXT7_API_KEY` repository secret is set, so pushes stay green without it.

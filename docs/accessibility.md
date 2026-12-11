@@ -38,6 +38,6 @@ The action wires the tooltip into the accessibility tree and supports keyboard u
 ## Content guidance
 
 * Prefer plain text. It reads predictably through `aria-describedby`.
-* Keep `html: true` content simple and trusted. Rich markup inside a tooltip adds reading complexity and, when built from untrusted input, a security risk. See [Examples](examples).
+* Keep `html: true` content simple and trusted. Rich markup inside a tooltip adds reading complexity and, when built from untrusted input, a security risk. See [Examples](examples.md).
 * The panel is non-interactive (`pointer-events: none`), so never place links, buttons, or form controls in tooltip content. They cannot be operated.
 * Long content wraps inside `maxWidth` and scrolls within the panel on very tall viewports. Length still costs reading time. Split long explanations into a help page or an expandable section instead.

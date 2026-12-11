@@ -57,14 +57,14 @@ Object form. Use it for placement, delay, theme, touch behaviour, and every othe
 </button>
 ```
 
-In plain words: the string form is exactly the object form with only `content` set. Every default in the [API reference](api-reference) applies.
+In plain words: the string form is exactly the object form with only `content` set. Every default in the [API reference](api-reference.md) applies.
 
 ## Where it works
 
 * SvelteKit applications, including prerendered pages. The action detects the missing browser globals during prerendering and returns a no-op with `update` and `destroy` functions, so builds never crash. Tooltips attach after hydration in the browser.
 * Vite and plain Svelte 5 applications with no framework.
 * Any element type. Buttons, links, inputs, spans, icons wrapped in a button, and plain text elements all accept the action.
-* Desktop and touch devices. Hover and focus open the tooltip on desktop. Tap or long press opens it on touch. Detail lives in [Interaction behaviour](behavior).
+* Desktop and touch devices. Hover and focus open the tooltip on desktop. Tap or long press opens it on touch. Detail lives in [Interaction behaviour](behavior.md).
 
 ## Dynamic content
 
@@ -117,10 +117,10 @@ const options: TooltipOptions = {
 };
 ```
 
-`TooltipParams` is the union accepted by the action: `string | TooltipOptions`. Full definitions are in the [API reference](api-reference).
+`TooltipParams` is the union accepted by the action: `string | TooltipOptions`. Full definitions are in the [API reference](api-reference.md).
 
 ## Next steps
 
-* Need a recipe for an icon button, a disabled control, or trusted markup? See [Examples](examples).
-* Need colours or fonts to match a brand? See [Theming](theming).
-* Tooltip appears on the wrong side near a screen edge? See [Placement and positioning](placement-and-positioning).
+* Need a recipe for an icon button, a disabled control, or trusted markup? See [Examples](examples.md).
+* Need colours or fonts to match a brand? See [Theming](theming.md).
+* Tooltip appears on the wrong side near a screen edge? See [Placement and positioning](placement-and-positioning.md).

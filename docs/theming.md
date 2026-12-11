@@ -71,7 +71,7 @@ Pass a partial `TooltipTheme`. Only the fields you set override the base. Explic
 | `arrowSize` | `string \| number` | `6px` | `6px` | Arrow square size. Numbers become pixels. |
 | `zIndex` | `number \| string` | `9999` | `9999` | Panel stacking order where the top layer is unavailable |
 
-The `maxWidth` option on the tooltip itself overrides `theme.maxWidth` when both are set. See the [API reference](api-reference).
+The `maxWidth` option on the tooltip itself overrides `theme.maxWidth` when both are set. See the [API reference](api-reference.md).
 
 ## CSS variables
 

@@ -3,7 +3,7 @@ title: Troubleshooting
 description: Symptom first fixes for tooltips that never appear, vanish early, clip, flip sides, theme incorrectly, or fight with clicks and touch.
 ---
 
-Find the symptom, then check the cause in the same row. Behaviour details behind these answers live in [Interaction behaviour](behavior) and [Placement and positioning](placement-and-positioning).
+Find the symptom, then check the cause in the same row. Behaviour details behind these answers live in [Interaction behaviour](behavior.md) and [Placement and positioning](placement-and-positioning.md).
 
 ## The tooltip never appears
 
@@ -16,7 +16,7 @@ Find the symptom, then check the cause in the same row. Behaviour details behind
 | Show delay | A large `delay` looks like absence on quick hovers. The default is `120` ms. |
 | Touch input | Touch never opens through hover. Tap the target, or set `touchBehavior: 'longpress'` and hold. |
 | Just after a touch | Mouse hover and synthetic focus are ignored for 700 ms after a touch, so a tap on a touchscreen laptop does not instantly reopen or refire the tooltip. |
-| Disabled control | A disabled button swallows pointer events in most browsers. Put the action on a wrapper instead. See [Examples](examples). |
+| Disabled control | A disabled button swallows pointer events in most browsers. Put the action on a wrapper instead. See [Examples](examples.md). |
 | Focus only target | A plain `div` or `span` can show on hover and tap, but keyboard focus opens it only when the element is focusable. Add `tabindex="0"` when needed. |
 
 ## The tooltip appears, then vanishes at once
@@ -32,7 +32,7 @@ In browsers with the Popover API the panel renders in the top layer, so clipping
 
 ## It shows on the wrong side
 
-`placement` is a preference. Near a viewport edge the engine shifts the panel sideways, and it switches sides only when the preferred side has no room on the primary axis (strategy `'shift'`, the default). With `overflowBehavior: 'flip'` it moves to the opposite side first, then to perpendicular sides. Read `data-placement` on the panel to learn which side was actually used. See [Placement and positioning](placement-and-positioning).
+`placement` is a preference. Near a viewport edge the engine shifts the panel sideways, and it switches sides only when the preferred side has no room on the primary axis (strategy `'shift'`, the default). With `overflowBehavior: 'flip'` it moves to the opposite side first, then to perpendicular sides. Read `data-placement` on the panel to learn which side was actually used. See [Placement and positioning](placement-and-positioning.md).
 
 ## The arrow points at the panel centre, not at my target
 
@@ -40,7 +40,7 @@ That is the designed behaviour of `overflowBehavior: 'flip'`, where the arrow st
 
 ## The theme does not match my page
 
-Work through the detection order in [Theming](theming):
+Work through the detection order in [Theming](theming.md):
 
 1. `data-theme`, `data-color-scheme`, or `data-bs-theme` on `<html>` or `<body>` wins over everything else. Values are matched by substring, so `data-theme="brand-dark"` counts as dark and `data-theme="brand-light"` counts as light.
 2. Classes `dark` and `theme-dark` (or `light` and `theme-light`) on `<html>` or `<body>` come next.
@@ -51,7 +51,7 @@ Also remember the inverted panels: `theme: 'light'` gives a dark panel, because 
 
 ## My markup shows as literal text
 
-`html` defaults to `false`, so tags render as text. Set `html: true` only for fully trusted strings. Never feed user input into `html: true`. See the warning in [Examples](examples).
+`html` defaults to `false`, so tags render as text. Set `html: true` only for fully trusted strings. Never feed user input into `html: true`. See the warning in [Examples](examples.md).
 
 ## The tooltip inside a modal or popover behaves differently
 
@@ -73,4 +73,4 @@ The action prevents the context menu while a long press is pending or a touch op
 
 ## TypeScript or build errors in my app
 
-The package peer requirement is `svelte` `^5.0.0`. Consumers do not need a specific TypeScript version from this package. If your own toolchain complains, check your Svelte version first. Maintainers of this repository should read the TypeScript constraint in [Development](development) before changing dev dependencies here.
+The package peer requirement is `svelte` `^5.0.0`. Consumers do not need a specific TypeScript version from this package. If your own toolchain complains, check your Svelte version first. Maintainers of this repository should read the TypeScript constraint in [Development](development.md) before changing dev dependencies here.
