@@ -7,19 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-11
+
 ### Added
 
 - Animated showcase GIF at the top of README.
+- A `docs` folder with MDX documentation pages for people and AI assistants: introduction, getting started, API reference, theming, placement and positioning, interaction behaviour, accessibility, examples, troubleshooting, FAQ, and a development guide. Every page carries frontmatter with a title and a description.
+- Docs7 readiness through `docs/docs.json`: site name, primary colour, favicon, grouped navigation matching the documentation pages, sidebar filtering, page timestamps, Markdown instructions for AI agents, agent setup prompts (Context7 library prompt and llms-full.txt link), and organisation structured data. Publishing a Docs7 site from the `docs` folder on the `master` branch builds on every push and refreshes the Context7 library after each successful build.
+- A root `context7.json` that sets the Context7 project title and description, restricts parsing to the `docs` folder (the root README stays included), and records usage rules for coding agents (action import form, placement as a preference, trusted markup only for `html: true`, and `aria-label` guidance for icon buttons).
+- A GitHub Actions workflow (`.github/workflows/context7-refresh.yml`) that calls the Context7 refresh endpoint when documentation related files change on `master`. The step runs only when the `CONTEXT7_API_KEY` repository secret is set, so pushes stay green without it.
+- The `docs` folder is included in the published npm tarball through the `files` field.
 
 ### Changed
 
-- Added to Demo code blocks appropriate syntax highlighting.
-- Upgraded dev dependencies.
+- Added appropriate syntax highlighting to the demo code blocks.
+- Upgraded dev dependencies to `@sveltejs/kit` 3.5.2, `@sveltejs/adapter-auto` 10.0.0, `@types/node` 26.6.12, and `vite` 8.4.2 (lockfiles regenerated for both npm and Bun). TypeScript remains on `^6.0.3`, the latest 6.x release: `svelte-check` 4.7.9 declares peer `typescript` `^5.0.0 || ^6.0.0` and `@sveltejs/package` 3.0.3 declares peer `^6.0.0`, and a prerelease TypeScript 7 build was verified to break `npm run check`. Recheck those peer ranges before moving TypeScript.
+- The generated AI docs (`static/llms.txt` and `static/llms-full.txt`) now link the documentation folder and mention the Docs7 and Context7 configuration.
 - Upgraded the local Bun toolchain from 1.4.4 to 1.4.5.
 
 ### Fixed
 
 - Fixed the GitHub Pages deployment failing in `prepack` with `spawn bun ENOENT`. Committing `bun.lock` alongside `package-lock.json` made publint's auto-detection pick Bun for packing, but the deploy workflow installs dependencies with `npm ci` and has no Bun binary. Publint is now pinned to `publint --pack npm`, so packaging is deterministic in every environment.
+- Synced the demo site version in `src/routes/seo.ts` with `package.json` (1.1.1).
 
 ## [1.1.0] - 2026-10-18
 
@@ -80,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Prevented edge-case positioning from producing negative coordinates on very small viewports.
 
+[1.1.1]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.1
 [1.1.0]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.0
 [1.0.5]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.0.5
 [1.0.4]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.0.4

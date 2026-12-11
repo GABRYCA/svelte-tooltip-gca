@@ -66,6 +66,14 @@ Peer dependency: `svelte` ^5.0.0. Zero runtime dependencies. Works on Node.js (n
 
 ---
 
+## Documentation
+
+Full documentation lives in the [`docs`](docs/index.mdx) folder.
+
+Start with the [introduction](docs/index.mdx) or jump straight to [Getting started](docs/getting-started.mdx) and the [API reference](docs/api-reference.mdx).
+
+---
+
 ## Options
 
 `use:tooltip` accepts a **string** or an **options object**:
@@ -231,6 +239,19 @@ Library source lives in `src/lib`. The showcase app lives in `src/routes`.
 ---
 
 ## Release Notes
+
+### [1.1.1] - 2026-12-11
+
+#### Added
+
+- A `docs` folder with MDX documentation pages for people and AI assistants: getting started, API reference, theming, placement and positioning, interaction behaviour, accessibility, examples, troubleshooting, and FAQ.
+- Docs7 readiness through `docs/docs.json` (site name, navigation, favicon, agent setup prompts, and Markdown instructions for agents), plus a `context7.json` file that directs Context7 parsing at the `docs` folder with a project title, a description, and usage rules. A GitHub Actions workflow refreshes the Context7 library when documentation changes on `master`, provided the `CONTEXT7_API_KEY` repository secret is set.
+- Animated showcase GIF at the top of this README.
+
+#### Changed
+
+- Upgraded dev dependencies (`@sveltejs/kit` 3.5.2, `@sveltejs/adapter-auto` 10.0.0, `@types/node` 26.6.12, `vite` 8.4.2). TypeScript remains on `^6.0.3` because `svelte-check` 4.7.9 and `@sveltejs/package` 3.0.3 support TypeScript 6 only, and a prerelease TypeScript 7 build broke `npm run check`.
+- The `docs` folder now ships in the npm tarball through the `files` field.
 
 ### [1.1.0] - 2026-10-18
 

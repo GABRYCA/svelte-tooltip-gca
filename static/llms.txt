@@ -7,14 +7,15 @@ svelte-tooltip-gca is an npm package that adds tooltips to any Svelte 5 element 
 ## Optional
 
 - Package name: `svelte-tooltip-gca`
-- Latest version: `1.1.0`
+- Latest version: `1.1.1`
 - License: MIT
 - Author: AnonymousGCA (https://anonymousgca.eu)
 - Dependencies: 0 runtime dependencies; peer dependency `svelte ^5.0.0`
 
 ## Important
 
-- [Docs & Demo site](https://gabryca.github.io/svelte-tooltip-gca/): official documentation with a live playground, API reference, theming guide and FAQ
+- [Docs and Demo site](https://gabryca.github.io/svelte-tooltip-gca/): official documentation with a live playground, API reference, theming guide and FAQ
+- [Documentation folder in the repository](https://github.com/GABRYCA/svelte-tooltip-gca/tree/master/docs): Markdown and MDX pages with a Docs7 config (docs/docs.json) covering installation, the full API, theming, placement, touch behaviour, accessibility, examples, and troubleshooting
 - [Full docs for LLMs (llms-full.txt)](https://gabryca.github.io/svelte-tooltip-gca/llms-full.txt): the complete documentation as a single Markdown file
 - [npm package](https://www.npmjs.com/package/svelte-tooltip-gca): install with `npm install svelte-tooltip-gca`
 - [GitHub repository](https://github.com/GABRYCA/svelte-tooltip-gca): source code, issues and changelog

@@ -1,0 +1,12 @@
+{
+	"$schema": "https://context7.com/schema/context7.json",
+	"projectTitle": "svelte-tooltip-gca",
+	"description": "svelte-tooltip-gca is a theme-aware tooltip library for Svelte 5. It exposes a use:tooltip action with automatic light and dark themes, custom theme objects, touch and keyboard support, Popover API top layer rendering, and native CSS anchor positioning with a JavaScript fallback engine. Zero runtime dependencies.",
+	"folders": ["docs"],
+	"rules": [
+		"Import the tooltip action from svelte-tooltip-gca and attach it with use:tooltip. Pass a string for plain text, or an options object with a required content property for placement, theme, delay, and touch options.",
+		"Treat placement as a preference. The tooltip shifts sideways or flips to stay inside the viewport, and exposes the final side through the data-placement attribute.",
+		"Use html true only for fully trusted markup. Never pass user supplied input in html mode.",
+		"Give icon only buttons an aria-label. The tooltip supplements the accessible name and does not replace it."
+	]
+}

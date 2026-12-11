@@ -1,0 +1,62 @@
+{
+	"$schema": "https://context7.com/schema/docs7.json",
+	"theme": "mint",
+	"name": "svelte-tooltip-gca",
+	"description": "Theme-aware tooltip action for Svelte 5 with automatic light and dark themes, touch and keyboard support, Popover API top layer rendering, and native CSS anchor positioning. Zero runtime dependencies.",
+	"colors": {
+		"primary": "#ff3e00"
+	},
+	"favicon": "favicon.svg",
+	"filterSidebar": true,
+	"metadata": {
+		"timestamp": true
+	},
+	"markdown": {
+		"instructions": [
+			"Canonical usage: import { tooltip } from 'svelte-tooltip-gca' and attach use:tooltip to an element. A string sets plain text content. An options object requires content and may set placement, theme, delay, touchBehavior, and overflowBehavior.",
+			"placement is a preference, not a guarantee. The panel shifts sideways or flips to stay in the viewport. overflowBehavior shift is the default, flip is the legacy strategy.",
+			"html true renders raw markup and is only safe for fully trusted strings. The built-in theme names describe the page: lightTheme is a dark panel for light pages, darkTheme is a light panel for dark pages."
+		]
+	},
+	"agentSetup": [
+		{
+			"title": "Copy Context7 prompt",
+			"description": "Paste into an AI coding agent to load this library from Context7.",
+			"copy": "Use library /gabryca/svelte-tooltip-gca on Context7 for svelte-tooltip-gca documentation. Prefer the use:tooltip action with an options object when placement, theme, or touch options are needed."
+		},
+		{
+			"title": "Copy llms-full.txt link",
+			"copy": "https://gabryca.github.io/svelte-tooltip-gca/llms-full.txt"
+		}
+	],
+	"seo": {
+		"organization": {
+			"name": "svelte-tooltip-gca",
+			"url": "https://gabryca.github.io/svelte-tooltip-gca/",
+			"sameAs": [
+				"https://github.com/GABRYCA/svelte-tooltip-gca",
+				"https://www.npmjs.com/package/svelte-tooltip-gca"
+			]
+		}
+	},
+	"navigation": {
+		"groups": [
+			{
+				"group": "Getting started",
+				"pages": ["index", "getting-started", "examples", "faq"]
+			},
+			{
+				"group": "Guide",
+				"pages": ["theming", "placement-and-positioning", "behavior", "accessibility", "troubleshooting"]
+			},
+			{
+				"group": "Reference",
+				"pages": ["api-reference"]
+			},
+			{
+				"group": "Contributors",
+				"pages": ["development"]
+			}
+		]
+	}
+}

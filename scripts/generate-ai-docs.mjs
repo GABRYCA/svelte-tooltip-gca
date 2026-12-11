@@ -107,7 +107,8 @@ ${name} is an npm package that adds tooltips to any Svelte 5 element through a s
 
 ## Important
 
-- [Docs & Demo site](${homepage}): official documentation with a live playground, API reference, theming guide and FAQ
+- [Docs and Demo site](${homepage}): official documentation with a live playground, API reference, theming guide and FAQ
+- [Documentation folder in the repository](${repo}/tree/master/docs): Markdown and MDX pages with a Docs7 config (docs/docs.json) covering installation, the full API, theming, placement, touch behaviour, accessibility, examples, and troubleshooting
 - [Full docs for LLMs (llms-full.txt)](${siteUrl}llms-full.txt): the complete documentation as a single Markdown file
 - [npm package](${npmUrl}): install with \`npm install ${name}\`
 - [GitHub repository](${repo}): source code, issues and changelog
@@ -264,7 +265,8 @@ ${faqMarkdown}
 
 ## Links
 
-- Docs & Demo: ${homepage}
+- Docs and Demo: ${homepage}
+- Documentation folder: ${repo}/tree/master/docs (Docs7 ready through docs/docs.json, Context7 parsing configured through context7.json in the repository root)
 - GitHub repository: ${repo}
 - npm package: ${npmUrl}
 - Author: ${pkg.author?.name ?? 'GABRYCA'} (${pkg.author?.url ?? 'https://anonymousgca.eu'})

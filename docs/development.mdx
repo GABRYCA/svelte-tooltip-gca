@@ -1,0 +1,93 @@
+﻿---
+title: Development
+description: Repository layout, commands, toolchain constraints, documentation maintenance rules, and the release checklist for svelte-tooltip-gca.
+---
+
+For maintainers, contributors, and AI assistants working in this repository. End users need [Getting started](getting-started) instead. The short rules in the repository `AGENTS.md` file win when they conflict with this page.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/lib` | Published npm package. The `tooltip` action and its helpers. Changes here ship to npm. |
+| `src/routes` | Prerendered SvelteKit demo and documentation site. Deployed to GitHub Pages. Changes here affect only the demo. |
+| `scripts/generate-ai-docs.mjs` | Generates `static/llms.txt` and `static/llms-full.txt` from `package.json`, `src/routes/seo.ts`, and tables maintained in the script. |
+| `static` | Demo assets plus generated AI docs. Do not hand-edit the generated `.txt` files. Regenerate them. |
+| `docs` | MDX documentation for people and AI assistants, with `docs/docs.json` for Docs7. Shipped in the npm tarball through the `files` field. |
+| `context7.json` | Root Context7 config. Restricts parsing to `docs` (the root README stays included), and sets the project title, description, and agent rules. |
+| `.github/workflows/context7-refresh.yml` | Refreshes the Context7 library (`/gabryca/svelte-tooltip-gca`) when documentation files change on `master`. Runs only when the `CONTEXT7_API_KEY` secret is set. |
+| `dist`, `build`, `.svelte-kit` | Build output. Gitignored. Never edit by hand. |
+
+## Commands
+
+There is no test suite and no test script. Verification means type checking, building, and trying the demo.
+
+| Command | Result |
+| --- | --- |
+| `npm run check` | `svelte-kit sync` plus `svelte-check`. Run before every build. |
+| `npm run build` | Regenerates AI docs, builds the demo, then runs `prepack`. This is the full verification. |
+| `npm run generate:ai-docs` | Regenerates only `static/llms.txt` and `static/llms-full.txt`. |
+| `npm run dev` | Local demo server. |
+| `npm run preview` | Preview the production demo build. |
+| `npm run prepack` | `svelte-kit sync`, `svelte-package`, and `publint --pack npm`. Publint validates the publishable package. |
+| `npm pack` | Inspect the tarball that would be published, including `dist` and `docs`. |
+
+Prefer npm. Continuous integration installs with `npm ci` from `package-lock.json` on Node 25. A Bun 1.4.5 install is also supported for local work, and `bun.lock` is kept in sync. Packaging is pinned to npm inside `prepack` (`publint --pack npm`) so available binaries on the machine cannot change what gets packed.
+
+## Toolchain constraints
+
+* SvelteKit 3 configuration lives on the `sveltekit({...})` Vite plugin in `vite.config.ts`. There is intentionally no `svelte.config.js`.
+* Runes are forced for all non-`node_modules` files. `src/lib/tooltip.svelte.ts` is a runes module (the action), not a component. Keep the filename.
+* Internal imports in `src/lib` use `#lib` package imports and `.js` extensions for NodeNext module resolution. Do not rewrite them to `.ts` specifiers.
+* `tsconfig.json` extends `$app/tsconfig`, so `svelte-kit sync` must run first. Every script above already does this.
+* TypeScript stays on the 6.x line (`^6.0.3`, the latest 6.x release). Reason: `svelte-check` 4.7.9 declares peer `typescript` `^5.0.0 || ^6.0.0`, and `@sveltejs/package` 3.0.3 declares peer `^6.0.0`. TypeScript 7 releases exist, but installing one breaks `npm run check` (verified: `svelte-check` crashes loading its TypeScript 6 module). Recheck the peer ranges of both tools before ever moving TypeScript.
+* `base` is empty in dev. Production builds read `BASE_PATH` from the environment and it must start with `/`. CI sets `/svelte-tooltip-gca`.
+* The library keeps zero runtime dependencies, peer `svelte` `^5.0.0`, and `sideEffects: false`. Do not add runtime dependencies for the published package.
+
+## Behaviour to preserve
+
+* The action is an SSR-safe no-op without `document` or `window`, with lazy feature detection. Prerendering and Bun or Node imports must never crash.
+* CSS is injected once through `ensureStyles()` in `src/lib/styles.ts`. The panel DOM is imperative, not Svelte components.
+* Native CSS anchor positioning is a progressive enhancement over the JS engine in `src/lib/position.ts`. Native mode hands control back to JS when layout degenerates. Keep that handback intact when touching positioning code.
+* The published entry point is `src/lib/index.ts`. New runtime exports change the public API and require documentation plus changelog updates in the same change.
+* Keep `src/routes/seo.ts` `version` in sync with `package.json` whenever the version changes. The demo hero and the structured data read it, and the AI docs generator uses `package.json` directly, so drift shows up as inconsistent numbers across surfaces.
+
+## Documentation maintenance
+
+* `docs/` is the readable source for user documentation. Update the matching file in the same change as any API or behaviour change.
+* `README.md` carries the short introduction, the options table, and release notes. Update its tables when options or defaults change.
+* `scripts/generate-ai-docs.mjs` carries copies of the API tables for the generated LLM files. Update them in the same change, then run `npm run generate:ai-docs`.
+* The script parses `seo.ts` as text with no TypeScript loader, so it runs identically on Node and Bun. Keep `siteUrl`, `description`, and `faqItems` in their current literal `question` and `answer` shape or values silently fall back to package defaults.
+
+## Context7 and Docs7
+
+Two configuration files feed the Context7 ecosystem from this repository:
+
+* `context7.json` (repository root) controls how the Context7 library `/gabryca/svelte-tooltip-gca` is parsed. The `folders` field limits scanning to `docs`, and the root README remains included by Context7 rules. Default exclusions still apply, so `CHANGELOG.md` stays out. Keep `projectTitle`, `description`, and `rules` factual and free of promotional language, because Context7 validates new values before applying them. If a rule set is rejected, no rules apply until it is fixed.
+* `docs/docs.json` is the Docs7 site config for the `docs` folder. It declares the site name, primary colour, favicon, grouped navigation, sidebar filtering, Markdown instructions for agents, agent setup prompts, and organisation structured data. Every page in `docs` is MDX with frontmatter `title` and `description`, and every navigation entry must match a page file.
+
+Publishing the Docs7 site is a dashboard step, not a code step. After pushing to GitHub, open the Docs7 page or the library Docs7 tab in Library Owners, choose **Add new repository**, select this repository and the `master` production branch, and set the docs path to `docs`. Each successful production build refreshes the Context7 library, and pull requests that touch `docs` receive preview builds.
+
+Local preview of the Docs7 site uses the Docs7 CLI (Node.js 20.19 or newer):
+
+```sh
+npx @upstash/docs7 dev docs
+```
+
+The server prints a local address (typically `http://localhost:3000`). Check that every navigation page renders, links between pages resolve, and code samples display. The CLI is intentionally not a project dependency.
+
+The refresh workflow keys off changes to `docs`, `README.md`, `context7.json`, `package.json`, `src/lib`, and the generated AI docs. Set the `CONTEXT7_API_KEY` repository secret from the Context7 dashboard to activate it. Without the secret the step is skipped and pushes stay green.
+
+## Release checklist
+
+1. Update `CHANGELOG.md`. Move finished work out of `Unreleased` under the new version heading with the release date. Follow Keep a Changelog format.
+2. Bump `version` in `package.json` and `src/routes/seo.ts` to the same value.
+3. Update `README.md` release notes and any changed tables.
+4. Run `npm run generate:ai-docs` and confirm the diff only contains intended changes.
+5. Run `npm run check`. It must pass with zero errors.
+6. Run `npm run build`. The build includes `prepack` and `publint`.
+7. Run `npm pack` and inspect the tarball contents (`dist`, `docs`, `README.md`, `LICENSE`, `package.json`).
+8. Run `npm outdated` and confirm every remaining entry is intentional. A TypeScript entry held back by the peer ranges above is expected. Document intentional holds in the changelog.
+9. Try the demo locally (`npm run dev`) across hover, focus, tap emulation, and custom themes.
+10. Confirm `context7.json` still describes the library accurately, and that `docs/docs.json` navigation matches the files in `docs`. Optionally preview with `npx @upstash/docs7 dev docs`.
+11. Publish with `npm publish` when ready. Pushing to `master` deploys the demo to GitHub Pages through `.github/workflows/deploy-pages.yml`, rebuilds the Docs7 site when one is connected, and triggers the Context7 refresh workflow.
