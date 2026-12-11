@@ -2,7 +2,7 @@
 
 > Modern, theme-aware tooltip action (use:tooltip) for Svelte 5: automatic light/dark themes, mobile touch support, top-layer Popover API rendering, native CSS anchor positioning with a JS fallback engine, and zero dependencies. Docs, quick start, API reference and live playground.. MIT licensed, no runtime dependencies, peer dependency `svelte ^5.0.0`.
 
-This file contains the full documentation for the `svelte-tooltip-gca` package (v1.1.1) so LLMs and AI agents can answer questions about installation, usage, options, theming, mobile behavior, accessibility and the FAQ without fetching multiple pages.
+This file contains the full documentation for the `svelte-tooltip-gca` package (v1.1.1), covering installation, usage, options, theming, mobile behavior, accessibility and the FAQ in a single file without fetching multiple pages.
 
 ## What it is
 

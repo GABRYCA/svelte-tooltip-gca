@@ -244,8 +244,8 @@ Library source lives in `src/lib`. The showcase app lives in `src/routes`.
 
 #### Added
 
-- A `docs` folder with MDX documentation pages for people and AI assistants: getting started, API reference, theming, placement and positioning, interaction behaviour, accessibility, examples, troubleshooting, and FAQ.
-- Docs7 readiness through `docs/docs.json` (site name, navigation, favicon, agent setup prompts, and Markdown instructions for agents), plus a `context7.json` file that directs Context7 parsing at the `docs` folder with a project title, a description, and usage rules. A GitHub Actions workflow refreshes the Context7 library when documentation changes on `master`, provided the `CONTEXT7_API_KEY` repository secret is set.
+- A `docs` folder with Markdown documentation pages: getting started, API reference, theming, placement and positioning, interaction behaviour, accessibility, examples, troubleshooting, and FAQ.
+- Docs7 readiness through `docs/docs.json` (site name, navigation, favicon, setup prompts, and Markdown instructions), plus a `context7.json` file that directs Context7 parsing at the `docs` folder with a project title, a description, and usage rules. A GitHub Actions workflow refreshes the Context7 library when documentation changes on `master`, provided the `CONTEXT7_API_KEY` repository secret is set.
 - Animated showcase GIF at the top of this README.
 
 #### Changed
@@ -264,7 +264,7 @@ Library source lives in `src/lib`. The showcase app lives in `src/routes`.
 
 - Upgraded the showcase to SvelteKit 3: the config moved from `svelte.config.js` (removed) into the `sveltekit({...})` plugin options of `vite.config.ts`, `$lib` subpath imports moved to `#lib` through the package `imports` field, and `tsconfig.json` now extends `$app/tsconfig`.
 - Upgraded dev dependencies (`@sveltejs/kit` 3.1.0, `@sveltejs/adapter-static` 4.0.0, `@sveltejs/adapter-auto` 8.0.0, `@sveltejs/package` 3.0.1, `@sveltejs/vite-plugin-svelte` 7.3.1, `svelte` 5.57.2, `vite` 8.3.4, `svelte-check` 4.7.7, `publint` 0.3.25). TypeScript stays on 6.0.3 (latest 6.x) since `svelte-check` and `svelte-package` don't support TypeScript 7 yet.
-- Docs, AI docs (`llms.txt` / `llms-full.txt`) and structured data (FAQ, `featureList`) now cover the native anchor positioning behavior.
+- Docs, the generated documentation files (`llms.txt` and `llms-full.txt`) and structured data (FAQ, `featureList`) now cover the native anchor positioning behavior.
 
 ### [1.0.5] - 2026-09-17
 
@@ -276,7 +276,7 @@ Library source lives in `src/lib`. The showcase app lives in `src/routes`.
 
 - `exports` now include `import` / `default` for Bun and Node resolvers; `sideEffects: false` for better tree-shaking.
 - Upgraded dev dependencies (`@sveltejs/kit` 2.70.3, `@sveltejs/vite-plugin-svelte` 7.3.0, `publint` 0.3.24, `svelte` 5.57.0, `svelte-check` 4.7.6, `vite` 8.3.0). TypeScript stays on 6.0.3 (latest 6.x) since `svelte-check` doesn't support TypeScript 7 yet.
-- AI-docs generator runs identically on Node.js and Bun (no TypeScript loader required).
+- The documentation generator runs identically on Node.js and Bun (no TypeScript loader required).
 - Docs now link the GitHub repository and the author website.
 
 ### [1.0.4] - 2026-08-17

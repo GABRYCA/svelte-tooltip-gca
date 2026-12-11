@@ -21,7 +21,7 @@
 	"agentSetup": [
 		{
 			"title": "Copy Context7 prompt",
-			"description": "Paste into an AI coding agent to load this library from Context7.",
+			"description": "Paste into a coding tool to load this library from Context7.",
 			"copy": "Use library /gabryca/svelte-tooltip-gca on Context7 for svelte-tooltip-gca documentation. Prefer the use:tooltip action with an options object when placement, theme, or touch options are needed."
 		},
 		{

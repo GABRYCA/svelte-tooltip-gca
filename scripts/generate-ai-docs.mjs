@@ -1,5 +1,5 @@
 /**
- * Generates AI-friendly documentation files (static/llms.txt and static/llms-full.txt)
+ * Generates documentation files (static/llms.txt and static/llms-full.txt)
  * from a single source of truth so they never drift from the docs site:
  *
  *   - version / name / description / homepage  → read from package.json
@@ -109,7 +109,7 @@ ${name} is an npm package that adds tooltips to any Svelte 5 element through a s
 
 - [Docs and Demo site](${homepage}): official documentation with a live playground, API reference, theming guide and FAQ
 - [Documentation folder in the repository](${repo}/tree/master/docs): Markdown pages with a Docs7 config (docs/docs.json) covering installation, the full API, theming, placement, touch behaviour, accessibility, examples, and troubleshooting
-- [Full docs for LLMs (llms-full.txt)](${siteUrl}llms-full.txt): the complete documentation as a single Markdown file
+- [Full documentation (llms-full.txt)](${siteUrl}llms-full.txt): the complete documentation as a single Markdown file
 - [npm package](${npmUrl}): install with \`npm install ${name}\`
 - [GitHub repository](${repo}): source code, issues and changelog
 - [License (${license})](${repo}/blob/master/LICENSE)
@@ -121,7 +121,7 @@ const llmsFullTxt = `# ${name} — complete documentation
 
 > ${description}. ${license} licensed, no runtime dependencies, peer dependency \`svelte ^5.0.0\`.
 
-This file contains the full documentation for the \`${name}\` package (v${version}) so LLMs and AI agents can answer questions about installation, usage, options, theming, mobile behavior, accessibility and the FAQ without fetching multiple pages.
+This file contains the full documentation for the \`${name}\` package (v${version}), covering installation, usage, options, theming, mobile behavior, accessibility and the FAQ in a single file without fetching multiple pages.
 
 ## What it is
 
@@ -282,6 +282,6 @@ const staticDir = path.join(projectRoot, 'static');
 writeFileSync(path.join(staticDir, 'llms.txt'), llmsTxt, 'utf8');
 writeFileSync(path.join(staticDir, 'llms-full.txt'), llmsFullTxt, 'utf8');
 
-console.log(`Generated AI docs for ${name} v${version}:`);
+console.log(`Generated documentation files for ${name} v${version}:`);
 console.log(`  - ${path.relative(projectRoot, path.join(staticDir, 'llms.txt'))}`);
 console.log(`  - ${path.relative(projectRoot, path.join(staticDir, 'llms-full.txt'))}`);

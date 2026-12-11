@@ -3,7 +3,7 @@ title: Development
 description: Repository layout, commands, toolchain constraints, documentation maintenance rules, and the release checklist for svelte-tooltip-gca.
 ---
 
-For maintainers, contributors, and AI assistants working in this repository. End users need [Getting started](getting-started.md) instead. The short rules in the repository `AGENTS.md` file win when they conflict with this page.
+For maintainers and contributors working in this repository. End users need [Getting started](getting-started.md) instead. The short rules in the repository `AGENTS.md` file win when they conflict with this page.
 
 ## Repository layout
 
@@ -12,9 +12,9 @@ For maintainers, contributors, and AI assistants working in this repository. End
 | `src/lib` | Published npm package. The `tooltip` action and its helpers. Changes here ship to npm. |
 | `src/routes` | Prerendered SvelteKit demo and documentation site. Deployed to GitHub Pages. Changes here affect only the demo. |
 | `scripts/generate-ai-docs.mjs` | Generates `static/llms.txt` and `static/llms-full.txt` from `package.json`, `src/routes/seo.ts`, and tables maintained in the script. |
-| `static` | Demo assets plus generated AI docs. Do not hand-edit the generated `.txt` files. Regenerate them. |
-| `docs` | Markdown documentation for people and AI assistants, with `docs/docs.json` for Docs7. Shipped in the npm tarball through the `files` field. |
-| `context7.json` | Root Context7 config. Restricts parsing to `docs` (the root README stays included), and sets the project title, description, and agent rules. |
+| `static` | Demo assets plus generated documentation files. Do not hand-edit the generated `.txt` files. Regenerate them. |
+| `docs` | Markdown documentation, with `docs/docs.json` for Docs7. Shipped in the npm tarball through the `files` field. |
+| `context7.json` | Root Context7 config. Restricts parsing to `docs` (the root README stays included), and sets the project title, description, and usage rules. |
 | `.github/workflows/context7-refresh.yml` | Refreshes the Context7 library (`/gabryca/svelte-tooltip-gca`) when documentation files change on `master`. Runs only when the `CONTEXT7_API_KEY` secret is set. |
 | `dist`, `build`, `.svelte-kit` | Build output. Gitignored. Never edit by hand. |
 
@@ -25,7 +25,7 @@ There is no test suite and no test script. Verification means type checking, bui
 | Command | Result |
 | --- | --- |
 | `npm run check` | `svelte-kit sync` plus `svelte-check`. Run before every build. |
-| `npm run build` | Regenerates AI docs, builds the demo, then runs `prepack`. This is the full verification. |
+| `npm run build` | Regenerates the documentation files in `static`, builds the demo, then runs `prepack`. This is the full verification. |
 | `npm run generate:ai-docs` | Regenerates only `static/llms.txt` and `static/llms-full.txt`. |
 | `npm run dev` | Local demo server. |
 | `npm run preview` | Preview the production demo build. |
@@ -50,13 +50,13 @@ Prefer npm. Continuous integration installs with `npm ci` from `package-lock.jso
 * CSS is injected once through `ensureStyles()` in `src/lib/styles.ts`. The panel DOM is imperative, not Svelte components.
 * Native CSS anchor positioning is a progressive enhancement over the JS engine in `src/lib/position.ts`. Native mode hands control back to JS when layout degenerates. Keep that handback intact when touching positioning code.
 * The published entry point is `src/lib/index.ts`. New runtime exports change the public API and require documentation plus changelog updates in the same change.
-* Keep `src/routes/seo.ts` `version` in sync with `package.json` whenever the version changes. The demo hero and the structured data read it, and the AI docs generator uses `package.json` directly, so drift shows up as inconsistent numbers across surfaces.
+* Keep `src/routes/seo.ts` `version` in sync with `package.json` whenever the version changes. The demo hero and the structured data read it, and the documentation generator uses `package.json` directly, so drift shows up as inconsistent numbers across surfaces.
 
 ## Documentation maintenance
 
 * `docs/` is the readable source for user documentation. Update the matching file in the same change as any API or behaviour change.
 * `README.md` carries the short introduction, the options table, and release notes. Update its tables when options or defaults change.
-* `scripts/generate-ai-docs.mjs` carries copies of the API tables for the generated LLM files. Update them in the same change, then run `npm run generate:ai-docs`.
+* `scripts/generate-ai-docs.mjs` carries copies of the API tables for the generated documentation files. Update them in the same change, then run `npm run generate:ai-docs`.
 * The script parses `seo.ts` as text with no TypeScript loader, so it runs identically on Node and Bun. Keep `siteUrl`, `description`, and `faqItems` in their current literal `question` and `answer` shape or values silently fall back to package defaults.
 
 ## Context7 and Docs7
@@ -64,7 +64,7 @@ Prefer npm. Continuous integration installs with `npm ci` from `package-lock.jso
 Two configuration files feed the Context7 ecosystem from this repository:
 
 * `context7.json` (repository root) controls how the Context7 library `/gabryca/svelte-tooltip-gca` is parsed. The `folders` field limits scanning to `docs`, and the root README remains included by Context7 rules. Default exclusions still apply, so `CHANGELOG.md` stays out. Keep `projectTitle`, `description`, and `rules` factual and free of promotional language, because Context7 validates new values before applying them. If a rule set is rejected, no rules apply until it is fixed.
-* `docs/docs.json` is the Docs7 site config for the `docs` folder. It declares the site name, primary colour, favicon, grouped navigation, sidebar filtering, Markdown instructions for agents, agent setup prompts, and organisation structured data. Every page in `docs` is a Markdown file with frontmatter `title` and `description`, and every navigation entry must match a page file. Internal links between pages use `.md` file paths. That form resolves on GitHub and returns the Markdown representation of the target page on Docs7, while the Docs7 sidebar links use clean routes. Extensionless links would 404 on GitHub, and `.mdx` links would 404 on Docs7, so keep the `.md` form when editing page links.
+* `docs/docs.json` is the Docs7 site config for the `docs` folder. It declares the site name, primary colour, favicon, grouped navigation, sidebar filtering, Markdown instructions, setup prompts, and organisation structured data. Every page in `docs` is a Markdown file with frontmatter `title` and `description`, and every navigation entry must match a page file. Internal links between pages use `.md` file paths. That form resolves on GitHub and returns the Markdown representation of the target page on Docs7, while the Docs7 sidebar links use clean routes. Extensionless links would 404 on GitHub, and `.mdx` links would 404 on Docs7, so keep the `.md` form when editing page links.
 
 Publishing the Docs7 site is a dashboard step, not a code step. After pushing to GitHub, open the Docs7 page or the library Docs7 tab in Library Owners, choose **Add new repository**, select this repository and the `master` production branch, and set the docs path to `docs`. Each successful production build refreshes the Context7 library, and pull requests that touch `docs` receive preview builds.
 
@@ -76,7 +76,7 @@ npx @upstash/docs7 dev docs
 
 The server prints a local address (typically `http://localhost:3000`). Check that every navigation page renders, links between pages resolve, and code samples display. The CLI is intentionally not a project dependency.
 
-The refresh workflow keys off changes to `docs`, `README.md`, `context7.json`, `package.json`, `src/lib`, and the generated AI docs. Set the `CONTEXT7_API_KEY` repository secret from the Context7 dashboard to activate it. Without the secret the step is skipped and pushes stay green.
+The refresh workflow keys off changes to `docs`, `README.md`, `context7.json`, `package.json`, `src/lib`, and the generated documentation files. Set the `CONTEXT7_API_KEY` repository secret from the Context7 dashboard to activate it. Without the secret the step is skipped and pushes stay green.
 
 ## Release checklist
 
