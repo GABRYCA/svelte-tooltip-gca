@@ -1,4 +1,5 @@
 <script lang="ts">
+    import {onDestroy} from "svelte";
     import {resolve} from "$app/paths";
     import {tooltip} from "#lib";
     import type {TooltipTheme, TooltipPlacement} from "#lib";
@@ -106,11 +107,11 @@
         },
     };
 
-    let currentPlaygroundTheme = $derived(
+    const currentPlaygroundTheme = $derived(
         playgroundPresets[pgPreset]?.theme || playgroundPresets.ocean.theme
     );
 
-    let playgroundOptions = $derived({
+    const playgroundOptions = $derived({
         content: pgContent,
         placement: pgPlacement,
         delay: pgDelay,
@@ -120,14 +121,16 @@
         theme: currentPlaygroundTheme,
     });
 
-    let playgroundGeneratedCode = $derived(
+    const playgroundGeneratedCode = $derived(
         `<script>\n` +
         `  import { tooltip } from 'svelte-tooltip-gca';\n` +
         `</` +
         `script>\n\n` +
         `<button\n` +
         `  use:tooltip={{\n` +
-        `    content: '${pgContent.replace(/'/g, "\\'")}',\n` +
+        // JSON.stringify produces a valid, safely escaped JS string literal
+        // for any content (backslashes, quotes, newlines included).
+        `    content: ${JSON.stringify(pgContent)},\n` +
         `    placement: '${pgPlacement}',\n` +
         `    delay: ${pgDelay},\n` +
         `    animationDuration: ${pgDuration},\n` +
@@ -139,7 +142,7 @@
         `  Hover Me\n` +
         `</button>`
     );
-    let highlightedPlayground = $derived(highlight(playgroundGeneratedCode, "svelte"));
+    const highlightedPlayground = $derived(highlight(playgroundGeneratedCode, "svelte"));
 
     const codeImport = "import { tooltip } from 'svelte-tooltip-gca';";
 
@@ -201,15 +204,42 @@ import type {
     const htmlCustomTheme = highlight(codeCustomTheme, "ts");
     const htmlExports = highlight(codeExports, "ts");
 
-    function copyToClipboard(text: string, id: string) {
-        if (typeof navigator !== "undefined" && navigator.clipboard) {
-            navigator.clipboard.writeText(text);
+    let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+    async function copyToClipboard(text: string, id: string) {
+        try {
+            if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else if (typeof document !== "undefined") {
+                // Fallback for insecure contexts without the Clipboard API.
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                textarea.setAttribute("readonly", "");
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.select();
+                const ok = document.execCommand("copy");
+                textarea.remove();
+                if (!ok) throw new Error("copy unavailable");
+            } else {
+                return;
+            }
             copiedId = id;
-            setTimeout(() => {
+            if (copiedTimer) clearTimeout(copiedTimer);
+            copiedTimer = setTimeout(() => {
+                copiedTimer = null;
                 if (copiedId === id) copiedId = null;
             }, 2000);
+        } catch {
+            // Clipboard denied or unavailable: leave the button label alone
+            // instead of falsely showing "Copied".
         }
     }
+
+    onDestroy(() => {
+        if (copiedTimer) clearTimeout(copiedTimer);
+    });
 
     function setTheme(mode: ThemeMode) {
         pageTheme = mode;
@@ -262,10 +292,13 @@ import type {
             panel.style.height = "auto";
             return;
         }
-        panel.style.height = "0px";
+        // Start from the currently rendered height so reversing a close
+        // animation does not snap shut to 0 first.
+        const startHeight = panel.getBoundingClientRect().height;
+        panel.style.height = `${startHeight}px`;
         const animation = panel.animate(
             [
-                {height: "0px", opacity: 0, transform: "translateY(-4px)"},
+                {height: `${startHeight}px`, opacity: 0, transform: "translateY(-4px)"},
                 {height: `${panel.scrollHeight}px`, opacity: 1, transform: "translateY(0)"}
             ],
             {duration, easing: faqEase}
@@ -282,7 +315,9 @@ import type {
             panel.style.height = "0px";
             return;
         }
-        const height = panel.scrollHeight;
+        // Measure the rendered height (not scrollHeight) so interrupting an
+        // opening animation closes from where the panel actually is.
+        const height = panel.getBoundingClientRect().height;
         panel.style.height = `${height}px`;
         const animation = panel.animate(
             [
@@ -297,7 +332,14 @@ import type {
     }
 </script>
 
+{#snippet copyCheck()}
+    <svg class="copy-check" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+        <path d="M2.6 6.4 4.9 8.7 9.4 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+{/snippet}
+
 <div class="page">
+    <span class="sr-only" aria-live="polite">{copiedId ? "Copied to clipboard" : ""}</span>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="header">
         <div class="header-inner">
@@ -320,7 +362,7 @@ import type {
                 <button
                         class:active={pageTheme === "auto"}
                         aria-pressed={pageTheme === "auto"}
-                        onclick={() => setTheme("auto")}
+                        onclick={() => (pageTheme = "auto")}
                         use:tooltip={"Follow system preference"}
                 >
                     Auto
@@ -328,7 +370,7 @@ import type {
                 <button
                         class:active={pageTheme === "light"}
                         aria-pressed={pageTheme === "light"}
-                        onclick={() => setTheme("light")}
+                        onclick={() => (pageTheme = "light")}
                         use:tooltip={"Force light theme"}
                 >
                     Light
@@ -336,7 +378,7 @@ import type {
                 <button
                         class:active={pageTheme === "dark"}
                         aria-pressed={pageTheme === "dark"}
-                        onclick={() => setTheme("dark")}
+                        onclick={() => (pageTheme = "dark")}
                         use:tooltip={"Force dark theme"}
                 >
                     Dark
@@ -371,7 +413,12 @@ import type {
                                     onclick={() => copyToClipboard(codeInstall, 'hero-install')}
                                     use:tooltip={"Copy install command"}
                             >
-                                {copiedId === 'hero-install' ? '✓ Copied!' : 'Copy'}
+                                {#if copiedId === 'hero-install'}
+                                    {@render copyCheck()}
+                                    <span>Copied!</span>
+                                {:else}
+                                    Copy
+                                {/if}
                             </button>
                         </div>
                     </div>
@@ -390,7 +437,7 @@ import type {
                         </button>
                     </div>
 
-                    <div class="hero-stats" aria-label="Package highlights">
+                    <div class="hero-stats" role="group" aria-label="Package highlights">
                         <div class="stat-item">
                             <span class="stat-val">Svelte 5</span>
                             <span class="stat-lbl">Runes native</span>
@@ -518,28 +565,28 @@ import type {
                         <div class="pg-row sliders">
                             <div class="pg-field">
                                 <div class="label-with-val">
-                                    <span>Show Delay</span>
+                                    <label for="pg-range-delay">Show Delay</label>
                                     <strong>{pgDelay}ms</strong>
                                 </div>
-                                <input type="range" min="0" max="800" step="20" bind:value={pgDelay}
+                                <input id="pg-range-delay" type="range" min="0" max="800" step="20" bind:value={pgDelay}
                                        class="range-input"/>
                             </div>
 
                             <div class="pg-field">
                                 <div class="label-with-val">
-                                    <span>Animation Duration</span>
+                                    <label for="pg-range-duration">Animation Duration</label>
                                     <strong>{pgDuration}ms</strong>
                                 </div>
-                                <input type="range" min="0" max="600" step="20" bind:value={pgDuration}
+                                <input id="pg-range-duration" type="range" min="0" max="600" step="20" bind:value={pgDuration}
                                        class="range-input"/>
                             </div>
 
                             <div class="pg-field">
                                 <div class="label-with-val">
-                                    <span>Offset Gap</span>
+                                    <label for="pg-range-offset">Offset Gap</label>
                                     <strong>{pgOffset}px</strong>
                                 </div>
-                                <input type="range" min="0" max="24" step="2" bind:value={pgOffset}
+                                <input id="pg-range-offset" type="range" min="0" max="24" step="2" bind:value={pgOffset}
                                        class="range-input"/>
                             </div>
                         </div>
@@ -572,7 +619,12 @@ import type {
                                         class="copy-code-btn"
                                         onclick={() => copyToClipboard(playgroundGeneratedCode, 'playground')}
                                 >
-                                    {copiedId === 'playground' ? '✓ Copied' : 'Copy Code'}
+                                    {#if copiedId === 'playground'}
+                                        {@render copyCheck()}
+                                        <span>Copied</span>
+                                    {:else}
+                                        Copy Code
+                                    {/if}
                                 </button>
                             </div>
                             <pre class="code"><code>{@html highlightedPlayground}</code></pre>
@@ -596,7 +648,12 @@ import type {
                         <div class="code-header">
                             <span class="code-lang">bash</span>
                             <button class="copy-code-btn" onclick={() => copyToClipboard(codeInstall, 'qs-install')}>
-                                {copiedId === 'qs-install' ? '✓ Copied' : 'Copy'}
+                                {#if copiedId === 'qs-install'}
+                                    {@render copyCheck()}
+                                    <span>Copied</span>
+                                {:else}
+                                    Copy
+                                {/if}
                             </button>
                         </div>
                         <pre class="code"><code>{@html htmlInstall}</code></pre>
@@ -613,7 +670,12 @@ import type {
                         <div class="code-header">
                             <span class="code-lang">ts</span>
                             <button class="copy-code-btn" onclick={() => copyToClipboard(codeImport, 'qs-import')}>
-                                {copiedId === 'qs-import' ? '✓ Copied' : 'Copy'}
+                                {#if copiedId === 'qs-import'}
+                                    {@render copyCheck()}
+                                    <span>Copied</span>
+                                {:else}
+                                    Copy
+                                {/if}
                             </button>
                         </div>
                         <pre class="code"><code>{@html htmlImport}</code></pre>
@@ -630,7 +692,12 @@ import type {
                         <div class="code-header">
                             <span class="code-lang">svelte</span>
                             <button class="copy-code-btn" onclick={() => copyToClipboard(codeUse, 'qs-use')}>
-                                {copiedId === 'qs-use' ? '✓ Copied' : 'Copy'}
+                                {#if copiedId === 'qs-use'}
+                                    {@render copyCheck()}
+                                    <span>Copied</span>
+                                {:else}
+                                    Copy
+                                {/if}
                             </button>
                         </div>
                         <pre class="code"><code>{@html htmlUse}</code></pre>
@@ -652,7 +719,12 @@ import type {
                         </div>
                         <span class="code-lang">svelte</span>
                         <button class="copy-code-btn" onclick={() => copyToClipboard(codeMinimal, 'qs-minimal')}>
-                            {copiedId === 'qs-minimal' ? '✓ Copied' : 'Copy'}
+                            {#if copiedId === 'qs-minimal'}
+                                {@render copyCheck()}
+                                <span>Copied</span>
+                            {:else}
+                                Copy
+                            {/if}
                         </button>
                     </div>
                     <pre class="code large"><code>{@html htmlMinimal}</code></pre>
@@ -854,7 +926,7 @@ import type {
                         <button
                                 class="btn secondary"
                                 use:tooltip={{
-                                content: "Always light panel",
+                                content: "Dark panel, themed for light pages",
                                 theme: "light",
                             }}
                         >
@@ -863,7 +935,7 @@ import type {
                         <button
                                 class="btn secondary"
                                 use:tooltip={{
-                                content: "Always dark panel",
+                                content: "Light panel, themed for dark pages",
                                 theme: "dark",
                             }}
                         >
@@ -994,7 +1066,12 @@ import type {
                         </div>
                         <span class="code-lang">ts</span>
                         <button class="copy-code-btn" onclick={() => copyToClipboard(codeCustomTheme, 'theme-code')}>
-                            {copiedId === 'theme-code' ? '✓ Copied' : 'Copy'}
+                            {#if copiedId === 'theme-code'}
+                                {@render copyCheck()}
+                                <span>Copied</span>
+                            {:else}
+                                Copy
+                            {/if}
                         </button>
                     </div>
                     <pre class="code large"><code>{@html htmlCustomTheme}</code></pre>
@@ -1007,9 +1084,9 @@ import type {
                     <table>
                         <thead>
                         <tr>
-                            <th>Property</th>
-                            <th>Type</th>
-                            <th>Description</th>
+                            <th scope="col">Property</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Description</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -1093,10 +1170,10 @@ import type {
                     <table>
                         <thead>
                         <tr>
-                            <th>Option</th>
-                            <th>Type</th>
-                            <th>Default</th>
-                            <th>Description</th>
+                            <th scope="col">Option</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Default</th>
+                            <th scope="col">Description</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -1232,7 +1309,12 @@ import type {
                         </div>
                         <span class="code-lang">ts</span>
                         <button class="copy-code-btn" onclick={() => copyToClipboard(codeExports, 'exports-code')}>
-                            {copiedId === 'exports-code' ? '✓ Copied' : 'Copy'}
+                            {#if copiedId === 'exports-code'}
+                                {@render copyCheck()}
+                                <span>Copied</span>
+                            {:else}
+                                Copy
+                            {/if}
                         </button>
                     </div>
                     <pre class="code large"><code>{@html htmlExports}</code></pre>
@@ -1291,8 +1373,8 @@ import type {
                                 <span class="faq-chevron" aria-hidden="true"></span>
                             </button>
                         </h3>
-                        <div class="faq-answer" id={`faq-answer-${index}`} role="region"
-                             aria-labelledby={`faq-question-${index}`} aria-hidden={openFaq !== index}>
+                        <div class="faq-answer" id={`faq-answer-${index}`}
+                             inert={openFaq !== index} aria-hidden={openFaq !== index}>
                             <p>{item.answer}</p>
                         </div>
                     </div>
@@ -1354,14 +1436,14 @@ import type {
     <footer class="footer">
         <p>
             <strong>svelte-tooltip-gca</strong> · MIT License · Built for
-            <a href="https://svelte.dev" target="_blank" rel="noreferrer">Svelte 5</a>
+            <a href="https://svelte.dev" target="_blank" rel="noreferrer" aria-label="Svelte 5 (opens in a new tab)">Svelte 5</a>
         </p>
         <p class="footer-links">
-            <a href="https://github.com/GABRYCA/svelte-tooltip-gca" target="_blank" rel="noreferrer">GitHub repository</a>
+            <a href="https://github.com/GABRYCA/svelte-tooltip-gca" target="_blank" rel="noreferrer" aria-label="GitHub repository (opens in a new tab)">GitHub repository</a>
             <span aria-hidden="true"> · </span>
-            <a href="https://www.npmjs.com/package/svelte-tooltip-gca" target="_blank" rel="noreferrer">npm package</a>
+            <a href="https://www.npmjs.com/package/svelte-tooltip-gca" target="_blank" rel="noreferrer" aria-label="npm package (opens in a new tab)">npm package</a>
             <span aria-hidden="true"> · </span>
-            <a href="https://anonymousgca.eu" target="_blank" rel="noreferrer">Author: AnonymousGCA</a>
+            <a href="https://anonymousgca.eu" target="_blank" rel="noreferrer" aria-label="Author: AnonymousGCA (opens in a new tab)">Author: AnonymousGCA</a>
         </p>
     </footer>
 </div>
@@ -1633,6 +1715,10 @@ import type {
 
     .copy-pill-btn {
         flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35em;
         background: var(--accent-soft);
         border: 1px solid var(--border);
         color: var(--accent-text);
@@ -1988,6 +2074,10 @@ import type {
     }
 
     .copy-code-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35em;
         background: rgba(255, 255, 255, 0.08);
         border: 1px solid rgba(255, 255, 255, 0.12);
         color: #e5e7eb;
@@ -2002,6 +2092,13 @@ import type {
     .copy-code-btn:hover {
         background: rgba(255, 255, 255, 0.2);
         color: #ffffff;
+    }
+
+    .copy-check {
+        flex-shrink: 0;
+        display: block;
+        width: 0.95em;
+        height: 0.95em;
     }
 
     .steps {
@@ -2376,7 +2473,18 @@ import type {
 
     @media (max-width: 720px) {
         .nav {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+
+        .nav::-webkit-scrollbar {
             display: none;
+        }
+
+        .nav a {
+            flex-shrink: 0;
         }
 
         .hero {
@@ -2710,6 +2818,18 @@ import type {
 
     :global(html) {
         scroll-padding-top: 5rem;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
     }
 
     .skip-link {
@@ -3413,7 +3533,18 @@ import type {
         }
 
         .nav {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+
+        .nav::-webkit-scrollbar {
             display: none;
+        }
+
+        .nav a {
+            flex-shrink: 0;
         }
 
         .theme-toggle {

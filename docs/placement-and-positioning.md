@@ -75,15 +75,15 @@ In browsers without the Popover API the panel is still appended to `document.bod
 
 ## Native anchor positioning
 
-On browsers that support the CSS anchor positioning module, placement is handed to the browser. Support requires the Popover API plus `position-area`, `anchor-name`, and `position-try-fallbacks`, checked at runtime with `CSS.supports`. Baseline 2026 support means Chrome and Edge 125 and later, Firefox 145 and later, and Safari 27 and later.
+On browsers that support the CSS anchor positioning module, placement is handed to the browser. Support requires the Popover API plus `position-area`, `anchor-name`, `position-anchor`, and `position-try-fallbacks`, checked at runtime with `CSS.supports`. Baseline 2026 support means Chrome and Edge 125 and later, Firefox 145 and later, and Safari 27 and later.
 
 How it works:
 
 * The target receives an inline `anchor-name` tied to the panel id. The panel receives a matching `position-anchor`.
 * `position-area` selects the side named by `placement`.
-* `position-try-fallbacks` applies the same fallback order as the JS engine for the chosen `overflowBehavior`. For `shift`, the browser tries the same side aligned to the inline start corner, then the inline end corner, then the opposite side. For `flip`, it tries the opposite side, then the perpendicular sides. If no option avoids overflow, the browser applies the last option.
+* `position-try-fallbacks` implements the chosen `overflowBehavior` fallback order. For `shift`, the browser tries the same side aligned to the inline start corner, then the inline end corner, then the opposite side (whereas the JS engine slides continuously and only flips when the preferred side has no room on the primary axis). For `flip`, it tries the opposite side, then the perpendicular sides. If no option avoids overflow, the browser applies the last option.
 * The `offset` gap becomes a margin on the anchor edge through the `--stt-offset` variable.
-* Scrolling keeps the panel glued to the target with no JavaScript at all. JavaScript still measures the rendered result once per frame to aim the arrow and to correct `data-placement` when the browser picked a fallback side.
+* Scrolling keeps the panel glued to the target with no JavaScript at all. JavaScript still measures the rendered result after show and on resize to aim the arrow and to correct `data-placement` when the browser picked a fallback side.
 
 No option enables or disables this. The public API is unchanged by native anchoring.
 

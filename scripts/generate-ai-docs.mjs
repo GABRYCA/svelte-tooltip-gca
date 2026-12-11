@@ -27,26 +27,80 @@ const pkg = JSON.parse(readFileSync(path.join(projectRoot, 'package.json'), 'utf
  * Parse seo.ts as text (no TS import) for maximum runtime compatibility:
  * works on plain Node, npm, npx, Bun and Bunx without extra loaders.
  */
+function unescapeStringLiteral(raw) {
+	return raw.replace(/\\([\s\S])/g, (_, ch) => {
+		if (ch === 'n') return '\n';
+		if (ch === 't') return '\t';
+		if (ch === 'r') return '\r';
+		return ch;
+	});
+}
+
+/** Extract the bracket-balanced block starting at src[start] === '['. */
+function extractBracketBlock(src, start) {
+	let depth = 0;
+	let quote = null;
+	let escaped = false;
+	for (let i = start; i < src.length; i++) {
+		const ch = src[i];
+		if (quote) {
+			if (escaped) escaped = false;
+			else if (ch === '\\') escaped = true;
+			else if (ch === quote) quote = null;
+			continue;
+		}
+		if (ch === "'" || ch === '"' || ch === '`') {
+			quote = ch;
+			continue;
+		}
+		if (ch === '[' || ch === '{') depth++;
+		else if (ch === ']' || ch === '}') {
+			depth--;
+			if (depth === 0) return src.slice(start, i + 1);
+		}
+	}
+	return '';
+}
+
 function parseSeoTs() {
 	const src = readFileSync(path.join(projectRoot, 'src', 'routes', 'seo.ts'), 'utf8');
 	const pick = (re, fallback = '') => {
 		const m = src.match(re);
-		return m?.[1] ?? fallback;
+		return m?.[1] !== undefined ? unescapeStringLiteral(m[1]) : fallback;
 	};
 	const siteUrl = pick(/export const siteUrl\s*=\s*['"]([^'"]+)['"]/, pkg.homepage ?? '');
-	const description = pick(
-		/export const description\s*=\s*'([\s\S]*?)';/,
-		pkg.description ?? ''
-	);
+	// Accept both single- and double-quoted descriptions; warn instead of
+	// silently substituting the different package.json description.
+	const descSingle = src.match(/export const description\s*=\s*'((?:\\.|[^'\\])*)'/);
+	const descDouble = src.match(/export const description\s*=\s*"((?:\\.|[^"\\])*)"/);
+	let description;
+	if (descSingle) description = unescapeStringLiteral(descSingle[1]);
+	else if (descDouble) description = unescapeStringLiteral(descDouble[1]);
+	else {
+		console.warn(
+			'[generate-ai-docs] Could not parse `description` from seo.ts; falling back to package.json.'
+		);
+		description = pkg.description ?? '';
+	}
 	const faqItems = [];
-	const faqBlock = src.match(/export const faqItems[^=]*=\s*\[([\s\S]*?)\];/);
-	const stripQuotes = (s) => s.slice(1, -1);
-	if (faqBlock) {
+	const faqStart = src.search(/export const faqItems[^=]*=\s*\[/);
+	if (faqStart >= 0) {
+		// The first '[' after the assignment '=' opens the array (the type
+		// annotation `FaqItem[]` contains an earlier bracket pair).
+		const bracketStart = src.indexOf('[', src.indexOf('=', faqStart));
+		const block = extractBracketBlock(src, bracketStart);
+		const stripQuotes = (s) => unescapeStringLiteral(s.slice(1, -1));
 		const re =
 			/question\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,\s*answer\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g;
 		let m;
-		while ((m = re.exec(faqBlock[1]))) {
+		while ((m = re.exec(block))) {
 			faqItems.push({ question: stripQuotes(m[1]).trim(), answer: stripQuotes(m[2]).trim() });
+		}
+		if (block && faqItems.length === 0) {
+			throw new Error(
+				'[generate-ai-docs] Found a faqItems block in seo.ts but parsed zero items. ' +
+					'Keep entries as { question: \'...\', answer: \'...\' } pairs with no fields in between.'
+			);
 		}
 	}
 	return { siteUrl, description, faqItems };
@@ -134,7 +188,7 @@ Key features:
 - Custom themes via a plain object
 - Desktop and mobile friendly (hover, focus, tap, long-press)
 - Keyboard friendly: opens on focus, dismisses with \`Escape\`
-- Top-layer rendering via the native Popover API: never clipped and immune to z-index wars
+- Top-layer rendering via the native Popover API where available: not clipped and immune to z-index wars (fixed-position fallback otherwise)
 - Native CSS anchor positioning (Baseline 2026) with an automatic JS engine fallback for older browsers
 - Smooth enter and leave animation (respects \`prefers-reduced-motion\`)
 - Smart positioning: stays on the preferred side, shifts to fit, arrow re-aims at the target
@@ -186,12 +240,12 @@ On browsers that support CSS anchor positioning (Baseline 2026: Chrome/Edge 125+
 From version 1.1.0 the action uses the browser's native CSS anchor positioning whenever it is supported (Baseline 2026: Chrome/Edge 125+, Firefox 145+, Safari 27+). The target element gets an inline \`anchor-name\`, the panel gets the matching \`position-anchor\`, and the browser performs the positioning itself:
 
 - \`position-area\` selects the side named by \`placement\`
-- \`position-try-fallbacks\` implements the \`overflowBehavior\` fallback order (mirror of the JS engine semantics)
+- \`position-try-fallbacks\` implements the \`overflowBehavior\` fallback order: for \`'shift'\` it tries the same side shifted to the inline-start and inline-end corner regions, then the opposite side; for \`'flip'\` it tries the opposite side first, then the perpendicular sides. If no option avoids overflow, the browser applies the last option anyway.
 - the gap from \`offset\` becomes a margin on the anchor edge via the internal \`--stt-offset\` variable
 - scroll repositioning is fully native and costs zero JavaScript
-- JavaScript keeps only the arrow aiming: it measures the post-layout result each frame and rewrites \`data-placement\` (arrow side and transform origin) plus the arrow offset
+- JavaScript keeps only the arrow aiming: it measures the post-layout result after show and on resize, and rewrites \`data-placement\` (arrow side and transform origin) plus the arrow offset
 
-Targets that live inside an open popover and browsers without support automatically fall back to the built-in JS engine. No configuration is required and the public API is unchanged.
+Targets that live inside an open popover, browsers without support, and panels whose native layout degenerates (for example targets in a sticky or transformed ancestor) automatically fall back to the built-in JS engine. No configuration is required and the public API is unchanged.
 
 ## Theming
 
@@ -199,9 +253,9 @@ Targets that live inside an open popover and browsers without support automatica
 
 Detection order:
 
-1. \`data-theme\` / \`data-color-scheme\` / \`data-bs-theme\` on \`<html>\` or \`<body>\`
-2. \`.dark\` / \`.theme-dark\` class
-3. CSS \`color-scheme\`
+1. \`data-theme\` / \`data-color-scheme\` / \`data-bs-theme\` on \`<html>\` or \`<body>\` (\`<html>\` first)
+2. \`.dark\` / \`.theme-dark\` or \`.light\` / \`.theme-light\` class (\`<html>\` first)
+3. CSS \`color-scheme\`, when it names exactly one scheme
 4. \`prefers-color-scheme\` media query
 
 ### Force light or dark
@@ -234,7 +288,7 @@ Theme fields: \`background\`, \`color\`, \`border\`, \`shadow\`, \`borderRadius\
 
 ## Accessibility
 
-- Tooltips render with \`role="tooltip"\` and are wired up via \`aria-describedby\`
+- Tooltips render with \`role="tooltip"\` and are wired up via \`aria-describedby\` while open
 - Focusable elements open the tooltip on keyboard focus
 - Pressing \`Escape\` dismisses an open tooltip
 - Animations are disabled when the user prefers reduced motion (\`prefers-reduced-motion: reduce\`)
@@ -255,7 +309,9 @@ import type {
   TooltipOptions,
   TooltipTheme,
   TooltipThemeMode,
-  TooltipPlacement
+  TooltipPlacement,
+  TooltipOverflowBehavior,
+  ResolvedTooltipOptions
 } from '${name}';
 \`\`\`
 

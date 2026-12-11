@@ -1,7 +1,7 @@
 import type { TooltipTheme, TooltipThemeMode } from './types.js';
 
 /** Modern light theme (default when the page is light). */
-export const lightTheme: Required<TooltipTheme> = {
+export const lightTheme: Required<TooltipTheme> = Object.freeze({
 	background: '#1f2937',
 	color: '#f9fafb',
 	border: 'transparent',
@@ -15,13 +15,13 @@ export const lightTheme: Required<TooltipTheme> = {
 	maxWidth: '260px',
 	arrowSize: '6px',
 	zIndex: 9999
-};
+});
 
 /**
  * Modern dark theme for dark pages.
  * Slightly lighter panel so it lifts off dark backgrounds.
  */
-export const darkTheme: Required<TooltipTheme> = {
+export const darkTheme: Required<TooltipTheme> = Object.freeze({
 	background: '#f3f4f6',
 	color: '#111827',
 	border: 'transparent',
@@ -35,7 +35,7 @@ export const darkTheme: Required<TooltipTheme> = {
 	maxWidth: '260px',
 	arrowSize: '6px',
 	zIndex: 9999
-};
+});
 
 /**
  * Detect whether the current page is in dark mode.
@@ -45,12 +45,39 @@ export const darkTheme: Required<TooltipTheme> = {
  * 3. `color-scheme` CSS property on the root
  * 4. `prefers-color-scheme: dark` media query
  */
+/**
+ * Decide dark/light from a value tokenised on non-alphanumerics. Exact token
+ * matching avoids false positives from substring checks (`twilight` and
+ * `highlight` are not light themes, `darkness` is not a dark theme). A value
+ * naming both schemes (`dark-light`) decides nothing and falls through.
+ */
+function schemeFromTokens(value: string | null | undefined): boolean | null {
+	if (!value) return null;
+	const tokens = value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+	const dark = tokens.includes('dark');
+	const light = tokens.includes('light');
+	if (dark && !light) return true;
+	if (light && !dark) return false;
+	return null;
+}
+
+function schemeFromClasses(el: Element | null | undefined): boolean | null {
+	if (!el) return null;
+	const dark = el.classList.contains('dark') || el.classList.contains('theme-dark');
+	const light = el.classList.contains('light') || el.classList.contains('theme-light');
+	if (dark && !light) return true;
+	if (light && !dark) return false;
+	return null;
+}
+
 export function detectDarkMode(): boolean {
 	if (typeof document === 'undefined') return false;
 
 	const root = document.documentElement;
 	const body = document.body;
 
+	// Attributes first, root element before body (each of the three
+	// attributes in turn), then classes with the same per-element priority.
 	const attrCandidates = [
 		root.getAttribute('data-theme'),
 		root.getAttribute('data-color-scheme'),
@@ -61,28 +88,13 @@ export function detectDarkMode(): boolean {
 	];
 
 	for (const value of attrCandidates) {
-		if (!value) continue;
-		const v = value.toLowerCase();
-		if (v === 'dark' || v.includes('dark')) return true;
-		if (v === 'light' || v.includes('light')) return false;
+		const scheme = schemeFromTokens(value);
+		if (scheme !== null) return scheme;
 	}
 
-	if (
-		root.classList.contains('dark') ||
-		root.classList.contains('theme-dark') ||
-		body?.classList.contains('dark') ||
-		body?.classList.contains('theme-dark')
-	) {
-		return true;
-	}
-
-	if (
-		root.classList.contains('light') ||
-		root.classList.contains('theme-light') ||
-		body?.classList.contains('light') ||
-		body?.classList.contains('theme-light')
-	) {
-		return false;
+	for (const el of [root, body]) {
+		const scheme = schemeFromClasses(el);
+		if (scheme !== null) return scheme;
 	}
 
 	try {
@@ -114,7 +126,9 @@ export function resolveTheme(theme: TooltipThemeMode | TooltipTheme): Required<T
 	if (theme === 'light') return { ...lightTheme };
 	if (theme === 'dark') return { ...darkTheme };
 
-	if (theme === 'auto') {
+	// Missing or unknown theme values (JS consumers, conditional props)
+	// degrade to auto instead of throwing on Object.entries.
+	if (theme == null || typeof theme !== 'object') {
 		return detectDarkMode() ? { ...darkTheme } : { ...lightTheme };
 	}
 

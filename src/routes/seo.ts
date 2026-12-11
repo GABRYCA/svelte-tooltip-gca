@@ -8,7 +8,9 @@ export const ogImageUrl = `${siteUrl}og-image.png`;
 
 export const title = 'svelte-tooltip-gca — Tooltips for Svelte 5 (Docs & Demo)';
 
-export const version = '1.1.1';
+// Single source of truth: package.json (kept in sync by simply not copying).
+import pkg from '../../package.json' with { type: 'json' };
+export const version = pkg.version;
 
 export const description =
 	'Modern, theme-aware tooltip action (use:tooltip) for Svelte 5: automatic light/dark themes, mobile touch support, top-layer Popover API rendering, native CSS anchor positioning with a JS fallback engine, and zero dependencies. Docs, quick start, API reference and live playground.';
@@ -47,12 +49,12 @@ export const faqItems: FaqItem[] = [
 	{
 		question: 'Is the tooltip accessible?',
 		answer:
-			'Yes. Tooltips render with role="tooltip", are connected to their target via aria-describedby, open on keyboard focus, dismiss with Escape, and animations respect prefers-reduced-motion.'
+			'Yes. Tooltips render with role="tooltip", are connected to their target via aria-describedby while open, open on keyboard focus, dismiss with Escape, and animations respect prefers-reduced-motion.'
 	},
 	{
 		question: 'How does it avoid being clipped by overflow?',
 		answer:
-			"Tooltips render in the browser's top layer using the native Popover API, so they are never clipped by overflow: hidden containers and are immune to z-index conflicts."
+			"Where the Popover API is available, tooltips render in the browser's top layer, so they are not clipped by overflow: hidden containers and are immune to z-index conflicts. Older browsers use a fixed-position panel instead."
 	},
 	{
 		question: 'Does it use CSS anchor positioning?',
@@ -112,5 +114,6 @@ export const faqSchema = JSON.stringify({
  * hydration comment markers inside the JSON body.
  */
 export const jsonLdBlocks = [webSiteSchema, softwareSchema, faqSchema]
-.map((schema) => `<script type="application/ld+json">${schema}</script>`)
-.join('\n');
+	// Escape "<" so FAQ or description text can never break out of the script tag.
+	.map((schema) => `<script type="application/ld+json">${schema.replace(/</g, '\\u003c')}</script>`)
+	.join('\n');

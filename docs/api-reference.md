@@ -79,7 +79,7 @@ The action follows the standard Svelte action contract:
 
 * Setup runs in the browser only. Without `document` or `window`, setup returns a no-op `update` and `destroy`.
 * `update(newParams)` replaces the options. A visible tooltip receives the new content, theme, arrow state, classes, and position.
-* `destroy()` clears timers and observers, hides and removes the panel, removes the `aria-describedby` link, removes a native anchor name if one was set, and detaches every listener.
+* `destroy()` clears timers and observers, removes the panel without firing `onHide`, removes the `aria-describedby` link, removes a native anchor name if one was set, and detaches every listener. Hiding a tooltip also removes its `aria-describedby` link when the hide begins.
 
 ## Panel DOM and CSS hooks
 
@@ -88,7 +88,7 @@ The panel is created imperatively and appended to `document.body`. It is not a S
 * Panel class: `svelte-tooltip-gca`, plus any classes from the `class` option.
 * Content class: `svelte-tooltip-gca__content`.
 * Arrow class: `svelte-tooltip-gca__arrow`.
-* Attributes on the panel: `data-show`, `data-placement`, `data-overflow`, `data-anchor`, and `data-animation`.
+* Attributes on the panel: `data-show`, `data-placement`, `data-overflow`, and `data-animation`, plus `data-anchor` while native anchor positioning is active for that panel.
 * CSS variables: the `--stt-*` variables listed in [Theming](theming.md).
 
 See [Theming](theming.md) for how the built-in stylesheet and custom CSS interact.

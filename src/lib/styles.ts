@@ -26,7 +26,9 @@ export function ensureStyles(): void {
 	position: fixed;
 	z-index: var(--stt-z-index, 9999);
 	max-width: min(var(--stt-max-width, 260px), max(0px, calc(100vw - 16px)));
+	max-width: min(var(--stt-max-width, 260px), max(0px, calc(100dvw - 16px)));
 	max-height: max(0px, calc(100vh - 16px));
+	max-height: max(0px, calc(100dvh - 16px));
 	border-radius: var(--stt-radius, 8px);
 	box-shadow: var(--stt-shadow, 0 10px 25px -5px rgba(0, 0, 0, 0.25));
 	font-size: var(--stt-font-size, 13px);
@@ -63,6 +65,7 @@ export function ensureStyles(): void {
 
 .svelte-tooltip-gca__content {
 	max-height: max(0px, calc(100vh - 32px));
+	max-height: max(0px, calc(100dvh - 32px));
 	overflow-y: auto;
 }
 
@@ -206,5 +209,5 @@ export function ensureStyles(): void {
 }
 `.trim();
 
-	document.head.appendChild(style);
+	(document.head ?? document.documentElement).appendChild(style);
 }

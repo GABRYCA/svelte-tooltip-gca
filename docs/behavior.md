@@ -9,9 +9,9 @@ This page describes what opens the tooltip, what closes it, and the timing behin
 
 | Input | Opens | Closes |
 | --- | --- | --- |
-| Mouse hover | After `delay` when the pointer enters the target | After `hideDelay` when the pointer leaves the target |
-| Pen hover | Behaves like mouse hover for opening | Use focus or click paths to dismiss, or move focus away |
-| Keyboard focus | After `delay` when the target receives focus, if `showOnFocus` is true | After `hideDelay` when focus leaves |
+| Mouse hover | After `delay` when the pointer enters the target | After `hideDelay` when the pointer leaves the target (unless keyboard focus is still on the target) |
+| Pen hover | Behaves like mouse hover for opening | After `hideDelay` when the pen leaves the target, like mouse hover |
+| Keyboard focus | After `delay` when the target receives focus, if `showOnFocus` is true | After `hideDelay` when focus leaves (unless the pointer still hovers the target) |
 | Touch, tap mode | On pointer up, immediately, with no show delay | Second tap on the target, tap outside the target, or after `touchHideDelay` |
 | Touch, long press mode | After holding for `longPressDuration` | Tap outside the target, or after `touchHideDelay` |
 | Mouse click on a visible tooltip | No action | Hides immediately |
@@ -68,7 +68,7 @@ Hybrid devices with both mouse and touch (touchscreen laptops) are handled speci
 
 ## Dismissal paths
 
-* `Escape` hides a visible tooltip immediately, from any trigger. The key is captured per tooltip instance, and only an instance whose tooltip is visible reacts.
+* `Escape` hides a visible tooltip immediately and cancels a pending show, from any trigger. The listener sits on `window` without capture; only an instance whose tooltip is visible, or whose show is still pending, reacts.
 * A mouse click on the target hides a visible tooltip immediately. This helps when the tooltip would otherwise linger over a control the user just activated.
 * Tap outside hides a touch opened tooltip immediately.
 * `disabled: true` or empty `content` hides a visible tooltip immediately.

@@ -7,12 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-12
+
 ### Changed
 
 - Cleaned up wording in `README.md`, `CHANGELOG.md`, and the `docs` folder so the documentation reads as regular user documentation throughout. Literal file names, script names, and command names for the generated documentation files are unchanged.
+- Corrected inverted light and dark panel labels in the README theming example and on the demo site. The `light` theme is a dark panel for light pages, the `dark` theme is a light panel for dark pages, matching what the code has always done.
+- Corrected the theme detection order in the README and the generated documentation: light classes are checked before `color-scheme`, in root-before-body order, and `color-scheme` only decides when it names exactly one scheme.
+- Clarified that `aria-describedby` links the target only while the tooltip is open, that top layer rendering depends on Popover API support, and that the native anchor fallbacks use corner regions for the `shift` strategy rather than mirroring the JS engine exactly.
+- The demo page version now comes from `package.json` instead of a hand copied value, the theme toggle writes the `data-theme` attribute from a single place, and the mobile navigation scrolls sideways instead of disappearing.
+- The `BASE_PATH` build setting is now validated: a value without a leading slash fails the build with an explanation instead of breaking paths downstream, and the dev server is detected through the Vite command rather than argument matching.
+- The docs generator now fails loudly when it cannot parse the FAQ block instead of writing empty generated documentation, resolves escaped characters in FAQ text, and accepts a double quoted description. The deploy workflow runs the type check before building, and the unused `@sveltejs/adapter-auto` dev dependency was removed.
 
 ### Fixed
 
+- Fixed pen hover never hiding when the stylus left the target. The leave handler treated pen like touch, so a pen shown tooltip stayed open until click or Escape. Pen now behaves like the mouse in both directions.
+- Fixed disabling a tooltip, or emptying its content, during the fade out stranding an invisible panel in the top layer with a live `aria-describedby` link and native anchor name.
+- Fixed `onHide` firing twice for a single showing when a second hide arrived during the fade, and firing during `destroy()`. It now fires once per show to hide transition, destroy tears down silently, and panel removal is scheduled even if `onHide` throws.
+- Fixed `Escape` during the show delay letting the tooltip pop up right afterwards. Escape now cancels a pending show as well.
+- Fixed hover and focus dismissing each other early. Moving the mouse away from a focused target, or tabbing away from a hovered one, now keeps the tooltip open until both intents end. Tabbing away after `showOnFocus` was switched off mid-focus also hides correctly now.
+- Fixed rich HTML content being reset whenever any options update arrived while visible, or whenever classes or attributes changed on `<html>` or `<body>`. The content DOM is now rewritten only when the content or its `html` mode actually changed.
+- Fixed explicit `undefined` option values clobbering defaults, including a crash from `theme: undefined` and invalid durations from `animationDuration: undefined`. Undefined values are now ignored, non-finite timing values fall back to defaults, and unknown `placement`, `overflowBehavior`, or `touchBehavior` values fall back to the documented defaults instead of producing `NaNpx` positions.
+- Fixed the legacy `flip` strategy leaving the arrow centered after clamping moved the panel. The arrow now re-aims at the target, like the `shift` strategy.
+- Fixed the action overwriting a pre-existing inline `anchor-name` on the target element and deleting it on cleanup. Targets that already carry an anchor name now keep the JS positioning engine.
+- Fixed native anchor mode leaving panels partially off-screen when every `position-try-fallbacks` option overflowed. The panel now hands back to the JS engine, which clamps it into the viewport.
+- Fixed a second touch finger orphaning the first finger long press timer, a tap released after sliding off the target toggling the tooltip, and a stale click flag swallowing the next genuine click after a cancelled touch. Touch handling now tracks a single pointer and its start position for both tap and long press modes.
+- Fixed `data-overflow` keeping its initial value when `overflowBehavior` changed while visible in JS mode.
+- Fixed theme detection substring false positives: values such as `twilight`, `highlight`, and `darkness` no longer select a scheme, values naming both schemes fall through like the `color-scheme` branch, and class checks now use the same root-before-body priority as attribute checks.
+- Fixed the checkmark in the Copied buttons on the demo site sitting too high. The tick is now a centered inline SVG icon in a flex layout, so its alignment no longer depends on font metrics.
+- Fixed the demo playground generating broken code for content containing backslashes. The content is now emitted through `JSON.stringify`, so copied snippets always parse.
+- Fixed demo copy buttons reporting success when the clipboard write failed or was unavailable. Success is now shown only after a confirmed copy, with a textarea fallback for insecure contexts.
 - Fixed broken documentation links on GitHub. Docs pages are now plain Markdown files and internal links use `.md` file paths, which resolve in the repository and return the Markdown representation of the target page on Docs7. Extensionless links 404 on GitHub, and `.mdx` links 404 on Docs7.
 
 ## [1.1.1] - 2026-12-11
@@ -97,6 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Prevented edge-case positioning from producing negative coordinates on very small viewports.
 
+[1.1.2]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.2
 [1.1.1]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.1
 [1.1.0]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.0
 [1.0.5]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.0.5

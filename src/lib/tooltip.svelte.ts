@@ -37,18 +37,45 @@ const DEFAULTS: Omit<ResolvedTooltipOptions, 'content' | 'onShow' | 'onHide'> = 
 	overflowBehavior: 'shift'
 };
 
+function finiteOr(value: unknown, fallback: number): number {
+	return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
 function resolveParams(params: TooltipParams | undefined | null): ResolvedTooltipOptions {
 	if (params == null || params === '') return { ...DEFAULTS, content: '' };
 	if (typeof params === 'string') return { ...DEFAULTS, content: params };
-	return { ...DEFAULTS, ...params, content: params.content ?? '' };
+	if (typeof params !== 'object') return { ...DEFAULTS, content: '' };
+
+	// Explicit `undefined` values must not clobber defaults: conditional props
+	// (e.g. `delay: cond ? 200 : undefined`) are common in component APIs.
+	const out: ResolvedTooltipOptions = { ...DEFAULTS, content: params.content ?? '' };
+	const source = params as unknown as Record<string, unknown>;
+	const target = out as unknown as Record<string, unknown>;
+	for (const key of Object.keys(source)) {
+		const value = source[key];
+		if (value !== undefined) target[key] = value;
+	}
+
+	// Sanitize numeric timing/geometry options so NaN/Infinity/strings from
+	// JS consumers cannot produce invalid CSS times or broken timers.
+	out.content = typeof params.content === 'string' ? params.content : String(params.content ?? '');
+	out.offset = finiteOr(params.offset, DEFAULTS.offset);
+	out.delay = Math.max(0, finiteOr(params.delay, DEFAULTS.delay));
+	out.hideDelay = Math.max(0, finiteOr(params.hideDelay, DEFAULTS.hideDelay));
+	out.animationDuration = Math.max(0, finiteOr(params.animationDuration, DEFAULTS.animationDuration));
+	out.longPressDuration = finiteOr(params.longPressDuration, DEFAULTS.longPressDuration);
+	out.touchHideDelay = finiteOr(params.touchHideDelay, DEFAULTS.touchHideDelay);
+
+	const placements = ['top', 'bottom', 'left', 'right'];
+	if (!placements.includes(out.placement)) out.placement = 'top';
+	if (out.overflowBehavior !== 'shift' && out.overflowBehavior !== 'flip') out.overflowBehavior = 'shift';
+	if (out.touchBehavior !== 'tap' && out.touchBehavior !== 'longpress') out.touchBehavior = 'tap';
+	if (out.theme == null) out.theme = 'auto';
+	return out;
 }
 
 function isTouchPointer(type: string): boolean {
 	return type === 'touch';
-}
-
-function isTouchLikePointer(type: string): boolean {
-	return type === 'touch' || type === 'pen';
 }
 
 /** Lazy Popover API detection (SSR / Bun safe, no module-eval caching). */
@@ -64,18 +91,20 @@ let tooltipIdCounter = 0;
 
 function nextTooltipId(): string {
 	tooltipIdCounter += 1;
+	// Always include the monotonic counter so ids stay unique within the page
+	// even when the random part collides or crypto is unavailable.
+	let suffix = '';
 	try {
-		const uuid =
-			typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-				? crypto.randomUUID().slice(0, 8)
-				: null;
-		if (uuid) return `svelte-tooltip-gca-${Date.now().toString(36)}-${uuid}`;
+		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+			suffix = crypto.randomUUID().slice(0, 8);
+		}
 	} catch {
-		// ignore — fall back to counter
+		// ignore — counter alone is sufficient
 	}
-	return `svelte-tooltip-gca-${Date.now().toString(36)}-${tooltipIdCounter.toString(36)}${Math.random()
-		.toString(36)
-		.slice(2, 6)}`;
+	if (!suffix) {
+		suffix = Math.random().toString(36).slice(2, 6);
+	}
+	return `svelte-tooltip-gca-${Date.now().toString(36)}-${tooltipIdCounter.toString(36)}-${suffix}`;
 }
 
 function prefersReducedMotion(): boolean {
@@ -138,9 +167,20 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 	let mediaQuery: MediaQueryList | null = null;
 	let mutationObserver: MutationObserver | null = null;
 	let rafId: number | null = null;
+	let showRaf: number | null = null;
+	let anchorResyncTimer: ReturnType<typeof setTimeout> | null = null;
 	let longPressActive = false;
 	let longPressStartX = 0;
 	let longPressStartY = 0;
+	let touchPointerId: number | null = null;
+	// Hover/focus intent: the tooltip stays up while either is active.
+	let hovered = false;
+	let focused = false;
+	// Last content actually written to the panel, to avoid resetting the
+	// content DOM (losing state inside rich HTML) on unrelated updates.
+	let lastContent: string | null = null;
+	let lastHtml: boolean | null = null;
+	let bodyObserved = false;
 
 	/**
 	 * Native CSS anchor positioning mode: when the browser supports the
@@ -162,7 +202,13 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 
 		if (opts.disabled || !opts.content) {
 			clearTimers();
+			hovered = false;
+			focused = false;
 			if (visible) hide(true);
+			// A fade-out removal timer was just cleared above: if the panel is
+			// mid-fade (already hidden), remove it now instead of stranding an
+			// invisible popover element.
+			else if (tooltipEl) removeTooltipNow();
 			return;
 		}
 
@@ -187,6 +233,43 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		if (touchHideTimer) { clearTimeout(touchHideTimer); touchHideTimer = null; }
 		if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
 		if (removeTimer) { clearTimeout(removeTimer); removeTimer = null; }
+		if (anchorResyncTimer) { clearTimeout(anchorResyncTimer); anchorResyncTimer = null; }
+		if (showRaf !== null) { cancelAnimationFrame(showRaf); showRaf = null; }
+	}
+
+	/** Remove the panel immediately, without firing lifecycle callbacks. */
+	function removeTooltipNow() {
+		if (!tooltipEl) {
+			visible = false;
+			touchOpened = false;
+			return;
+		}
+		visible = false;
+		touchOpened = false;
+		closePopover();
+		destroyTooltipEl();
+	}
+
+	/** Keep the target's aria-describedby in sync with the panel's lifetime. */
+	function syncDescribedBy(present: boolean) {
+		if (!tooltipEl) return;
+		const id = tooltipEl.id;
+		const current = node.getAttribute('aria-describedby');
+		const tokens = current ? current.split(/\s+/).filter((x) => x && x !== id) : [];
+		if (present) tokens.push(id);
+		if (tokens.length > 0) node.setAttribute('aria-describedby', tokens.join(' '));
+		else node.removeAttribute('aria-describedby');
+	}
+
+	function observeBody() {
+		if (bodyObserved || !mutationObserver || !document.body) return;
+		try {
+			mutationObserver.observe(document.body, {
+				attributes: true,
+				attributeFilter: ['class', 'data-theme', 'data-color-scheme', 'data-bs-theme', 'style']
+			});
+			bodyObserved = true;
+		} catch { /* noop */ }
 	}
 
 	/* ---- DOM creation / destruction ---------------------------------- */
@@ -223,9 +306,16 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		contentEl.className = 'svelte-tooltip-gca__content';
 		tooltipEl.appendChild(contentEl);
 
-		document.body.appendChild(tooltipEl);
+		(document.body ?? document.documentElement).appendChild(tooltipEl);
 
-		if (anchorMode && !node.closest(':popover-open')) {
+		// Native anchoring claims the target's inline `anchor-name`. Never
+		// clobber one the host element already carries (another tooltip, an
+		// onboarding spotlight, ...): those targets keep the JS engine.
+		// Negative offsets overlap the target, which anchor geometry reads as
+		// degenerate, so they also stay on the JS engine.
+		const userAnchorName = node.style.getPropertyValue('anchor-name');
+		const negativeOffset = Number.isFinite(options.offset) && options.offset < 0;
+		if (anchorMode && !userAnchorName && !negativeOffset && !node.closest(':popover-open')) {
 			// Tie panel and target together natively. An element already running
 			// inside an open popover cannot serve as a DOM anchor for an element
 			// below it in the top layer — those targets keep the JS engine.
@@ -239,15 +329,10 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			try { resizeObserver.observe(tooltipEl); } catch { /* noop */ }
 		}
 
-		// a11y link
-		const describedBy = node.getAttribute('aria-describedby');
-		if (describedBy) {
-			if (!describedBy.split(/\s+/).includes(tooltipEl.id)) {
-				node.setAttribute('aria-describedby', `${describedBy} ${tooltipEl.id}`);
-			}
-		} else {
-			node.setAttribute('aria-describedby', tooltipEl.id);
-		}
+		observeBody();
+		syncDescribedBy(true);
+		lastContent = null;
+		lastHtml = null;
 
 		applyContentAndTheme();
 	}
@@ -264,12 +349,7 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			node.style.removeProperty('anchor-name');
 		}
 
-		const describedBy = node.getAttribute('aria-describedby');
-		if (describedBy) {
-			const next = describedBy.split(/\s+/).filter((x) => x && x !== id).join(' ');
-			if (next) node.setAttribute('aria-describedby', next);
-			else node.removeAttribute('aria-describedby');
-		}
+		syncDescribedBy(false);
 
 		// Close the popover before removing from DOM
 		if (supportsPopover() && tooltipEl.matches(':popover-open')) {
@@ -279,6 +359,8 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		tooltipEl.remove();
 		tooltipEl = null;
 		arrowEl = null;
+		lastContent = null;
+		lastHtml = null;
 	}
 
 	/* ---- popover show / hide helpers --------------------------------- */
@@ -305,10 +387,17 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		const contentEl =
 			tooltipEl.querySelector<HTMLElement>('.svelte-tooltip-gca__content') ?? tooltipEl;
 
-		if (options.html) {
-			contentEl.innerHTML = options.content;
-		} else {
-			contentEl.textContent = options.content;
+		// Only rewrite the content DOM when the content (or its mode) actually
+		// changed. Theme/placement updates must not reset rich HTML content,
+		// which would drop state such as media playback, inputs, or focus.
+		if (options.content !== lastContent || options.html !== lastHtml) {
+			if (options.html) {
+				contentEl.innerHTML = options.content;
+			} else {
+				contentEl.textContent = options.content;
+			}
+			lastContent = options.content;
+			lastHtml = options.html;
 		}
 
 		const theme = resolveTheme(options.theme);
@@ -318,12 +407,13 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		}
 		applyThemeVars(tooltipEl, theme);
 
+		tooltipEl.setAttribute('data-overflow', options.overflowBehavior);
+
 		if (anchorActive) {
 			// The gap from the target is expressed as a margin next to the anchor
 			// edge (position-area positioning), not as an inset offset.
 			const offset = Number.isFinite(options.offset) ? options.offset : 8;
 			tooltipEl.style.setProperty('--stt-offset', `${offset}px`);
-			tooltipEl.setAttribute('data-overflow', options.overflowBehavior);
 		}
 
 		tooltipEl.style.setProperty('--stt-duration', `${options.animationDuration}ms`);
@@ -357,7 +447,10 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 	 * transform-origin) and the arrow offset pointing at the target.
 	 */
 	function syncAnchorPosition() {
-		anchorSyncRaf = null;
+		if (anchorSyncRaf !== null) {
+			cancelAnimationFrame(anchorSyncRaf);
+			anchorSyncRaf = null;
+		}
 		if (!anchorActive || !visible || !tooltipEl) return;
 
 		const targetRect = node.getBoundingClientRect();
@@ -367,7 +460,15 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		const measured = derivePlacement(targetRect, tipRect);
 		const offset = Number.isFinite(options.offset) ? (options.offset as number) : 8;
 
-		if (measured === null || measured.gap > offset + ANCHOR_GAP_SLACK) {
+		// Native fallbacks are discrete areas: if none fits, the browser
+		// applies the last one anyway and the panel can hang off-screen with a
+		// perfectly good anchor gap. The JS engine clamps into the viewport.
+		const vw = window.visualViewport?.width ?? window.innerWidth;
+		const vh = window.visualViewport?.height ?? window.innerHeight;
+		const outOfViewport =
+			tipRect.left < -1 || tipRect.top < -1 || tipRect.right > vw + 1 || tipRect.bottom > vh + 1;
+
+		if (measured === null || measured.gap > offset + ANCHOR_GAP_SLACK || outOfViewport) {
 			// Overlapping / degenerate / far-flung layout: the browser's anchor
 			// positioning produced nothing usable here (e.g. a sticky or transformed
 			// ancestor shrinks the position-area region below the panel size) — hand
@@ -406,6 +507,7 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 
 	function positionTooltip() {
 		if (!tooltipEl) return;
+		if (!node.isConnected) return;
 		if (anchorActive) {
 			scheduleAnchorSync();
 			return;
@@ -475,6 +577,7 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 
 	function show(immediate = false) {
 		if (options.disabled || !options.content) return;
+		if (!node.isConnected) return;
 
 		if (visible && tooltipEl) {
 			clearTimers();
@@ -490,6 +593,9 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			if (!tooltipEl) return;
 
 			applyContentAndTheme();
+			// Re-assert the a11y link: the element may have been reused across
+			// a hide (still fading) whose teardown already dropped it.
+			syncDescribedBy(true);
 
 			openPopover();
 			positionTooltip();
@@ -499,13 +605,27 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			tooltipEl.setAttribute('data-show', 'true');
 			tooltipEl.setAttribute('aria-hidden', 'false');
 			visible = true;
-			options.onShow?.();
-
-			requestAnimationFrame(() => {
-				if (!visible) return;
-				if (anchorActive) syncAnchorPosition();
-				else positionTooltip();
-			});
+			try {
+				options.onShow?.();
+			} finally {
+				showRaf = requestAnimationFrame(() => {
+					showRaf = null;
+					if (!visible) return;
+					if (anchorActive) {
+						syncAnchorPosition();
+						// The enter scale transition shrinks the measured rect;
+						// re-measure once it settles so the arrow aim is final.
+						if (options.animation && options.animationDuration > 0) {
+							anchorResyncTimer = setTimeout(() => {
+								anchorResyncTimer = null;
+								if (visible && anchorActive) syncAnchorPosition();
+							}, options.animationDuration + 30);
+						}
+					} else {
+						positionTooltip();
+					}
+				});
+			}
 		};
 
 		if (immediate || options.delay <= 0) doShow();
@@ -522,11 +642,14 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 				return;
 			}
 
+			const wasVisible = visible;
 			tooltipEl.setAttribute('data-show', 'false');
 			tooltipEl.setAttribute('aria-hidden', 'true');
 			visible = false;
 			touchOpened = false;
-			options.onHide?.();
+			// The panel is hidden from this moment on: stop pointing
+			// aria-describedby at an aria-hidden element during the fade.
+			syncDescribedBy(false);
 
 			const remove = () => {
 				removeTimer = null;
@@ -536,10 +659,17 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 				}
 			};
 
-			if (!options.animation || options.animationDuration <= 0 || immediate || prefersReducedMotion()) {
-				remove();
-			} else {
-				removeTimer = setTimeout(remove, options.animationDuration + 20);
+			// Fire onHide once per show-to-hide transition (never for a repeat
+			// hide during the fade), and schedule removal even if the
+			// callback throws.
+			try {
+				if (wasVisible) options.onHide?.();
+			} finally {
+				if (!options.animation || options.animationDuration <= 0 || immediate || prefersReducedMotion()) {
+					remove();
+				} else {
+					removeTimer = setTimeout(remove, options.animationDuration + 20);
+				}
 			}
 		};
 
@@ -574,36 +704,46 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		// Pen hover behaves like a mouse; only true touch skips hover.
 		if (isTouchPointer(e.pointerType)) { markTouch(); return; }
 		if (Date.now() < ignoreMouseUntil) return;
+		hovered = true;
 		if (touchOpened) return;
 		isTouch = false;
 		show();
 	}
 
 	function onPointerLeave(e: PointerEvent) {
-		if (isTouchLikePointer(e.pointerType)) {
+		// Mirror enter: only true touch has no hover-leave semantics. Pen
+		// hover must hide on leave exactly like the mouse.
+		if (isTouchPointer(e.pointerType)) {
 			cancelLongPress();
 			return;
 		}
+		hovered = false;
 		if (Date.now() < ignoreMouseUntil) return;
 		if (touchOpened) return;
+		// Still focused (e.g. tabbed to, then mouse moved away): stay open.
+		if (focused) return;
 		hide();
 	}
 
 	function onFocusIn(e: FocusEvent) {
+		if (e.relatedTarget && node.contains(e.relatedTarget as Node)) return;
+		focused = options.showOnFocus;
 		if (!options.showOnFocus) return;
 		// Suppress the synthetic focus that follows a touch, but don't latch
 		// forever — keyboard focus must keep working afterwards.
 		if (Date.now() < ignoreMouseUntil) return;
 		if (touchOpened) return;
-		if (e.relatedTarget && node.contains(e.relatedTarget as Node)) return;
 		show();
 	}
 
 	function onFocusOut(e: FocusEvent) {
-		if (!options.showOnFocus) return;
+		if (e.relatedTarget && node.contains(e.relatedTarget as Node)) return;
+		focused = false;
 		if (Date.now() < ignoreMouseUntil) return;
 		if (touchOpened) return;
-		if (e.relatedTarget && node.contains(e.relatedTarget as Node)) return;
+		// Still hovered (e.g. focused, then tabbed away with the mouse over
+		// the target): stay open.
+		if (hovered) return;
 		hide();
 	}
 
@@ -611,10 +751,14 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 		if (!isTouchPointer(e.pointerType)) return;
 		markTouch();
 		tapHandledByPointer = false;
+		// Track one touch pointer: a second finger must not orphan the first
+		// finger's long-press timer, and release handling must ignore it.
+		cancelLongPress();
+		touchPointerId = e.pointerId;
+		longPressStartX = e.clientX;
+		longPressStartY = e.clientY;
 		if (options.touchBehavior === 'longpress') {
 			longPressActive = true;
-			longPressStartX = e.clientX;
-			longPressStartY = e.clientY;
 			const duration =
 				Number.isFinite(options.longPressDuration) && options.longPressDuration >= 0
 					? options.longPressDuration
@@ -631,6 +775,7 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 
 	function onPointerMove(e: PointerEvent) {
 		if (!isTouchPointer(e.pointerType)) return;
+		if (touchPointerId !== null && e.pointerId !== touchPointerId) return;
 		if (!longPressActive) return;
 		const dx = Math.abs(e.clientX - longPressStartX);
 		const dy = Math.abs(e.clientY - longPressStartY);
@@ -644,16 +789,26 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 
 	function onPointerUp(e: PointerEvent) {
 		if (!isTouchPointer(e.pointerType)) return;
+		if (touchPointerId !== null && e.pointerId !== touchPointerId) return;
 		markTouch();
+		const moved =
+			Math.abs(e.clientX - longPressStartX) + Math.abs(e.clientY - longPressStartY) > 10;
 		cancelLongPress();
-		if (options.touchBehavior === 'tap') {
+		touchPointerId = null;
+		if (options.touchBehavior === 'tap' && !moved) {
+			// A release after sliding off was a scroll attempt, not a tap:
+			// touch pointers have implicit capture, so pointerup still lands
+			// here even when the finger left the element.
 			tapHandledByPointer = true;
 			toggleTap();
 		}
 	}
 
-	function onPointerCancel() {
+	function onPointerCancel(e: PointerEvent) {
+		if (touchPointerId !== null && e.pointerId !== touchPointerId) return;
 		cancelLongPress();
+		touchPointerId = null;
+		tapHandledByPointer = false;
 	}
 
 	function onClick(e: MouseEvent) {
@@ -703,7 +858,11 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 
 	function onKeyDown(e: KeyboardEvent) {
 		if (e.key !== 'Escape') return;
+		if (e.defaultPrevented) return;
+		// Cancel a pending show too: without this, pressing Escape during the
+		// show delay still pops the tooltip up right after.
 		if (visible) hide(true);
+		else if (showTimer) hide(true);
 	}
 
 	let themeRaf: number | null = null;
@@ -736,6 +895,12 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 	window.addEventListener('scroll', onScrollOrResize, true);
 	window.addEventListener('resize', onScrollOrResize);
 	window.addEventListener('keydown', onKeyDown);
+	// Pinch-zoom, mobile keyboards, and dynamic toolbars resize the visual
+	// viewport without firing window resize/scroll in every engine.
+	if (window.visualViewport?.addEventListener) {
+		window.visualViewport.addEventListener('resize', onScrollOrResize);
+		window.visualViewport.addEventListener('scroll', onScrollOrResize);
+	}
 
 	if (typeof ResizeObserver !== 'undefined') {
 		resizeObserver = new ResizeObserver(() => { if (visible) positionTooltip(); });
@@ -753,12 +918,9 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			attributes: true,
 			attributeFilter: ['class', 'data-theme', 'data-color-scheme', 'data-bs-theme', 'style']
 		});
-		if (document.body) {
-			mutationObserver.observe(document.body, {
-				attributes: true,
-				attributeFilter: ['class', 'data-theme', 'data-color-scheme', 'data-bs-theme', 'style']
-			});
-		}
+		// <body> may not exist yet for early mounts; observeBody() retries
+		// when the panel is first created.
+		observeBody();
 	}
 
 	/* ---- action contract --------------------------------------------- */
@@ -775,8 +937,9 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
 			if (anchorSyncRaf !== null) { cancelAnimationFrame(anchorSyncRaf); anchorSyncRaf = null; }
 			if (themeRaf !== null) { cancelAnimationFrame(themeRaf); themeRaf = null; }
-			hide(true);
-			destroyTooltipEl();
+			// Silent teardown: unmounting must not fire user callbacks
+			// (onHide) that could touch already-destroyed component state.
+			removeTooltipNow();
 
 			node.removeEventListener('pointerenter', onPointerEnter);
 			node.removeEventListener('pointerleave', onPointerLeave);
@@ -793,6 +956,10 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			window.removeEventListener('scroll', onScrollOrResize, true);
 			window.removeEventListener('resize', onScrollOrResize);
 			window.removeEventListener('keydown', onKeyDown);
+			if (window.visualViewport?.removeEventListener) {
+				window.visualViewport.removeEventListener('resize', onScrollOrResize);
+				window.visualViewport.removeEventListener('scroll', onScrollOrResize);
+			}
 
 			resizeObserver?.disconnect();
 			mutationObserver?.disconnect();

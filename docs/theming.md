@@ -100,6 +100,6 @@ The `class` option adds classes to the panel. Use it for one-off overrides that 
 
 Practical notes:
 
-* Theme variables are set inline on the panel, so they win over stylesheet defaults of equal or lower specificity. To override a themed value, target the variable itself, for example `.prose-tip { --stt-bg: #111827; }`.
+* Theme variables are set inline on the panel, so they win over stylesheet declarations of equal or lower specificity. To override a themed value from CSS, target the variable itself with `!important`, for example `.prose-tip { --stt-bg: #111827 !important; }`, because an inline style beats a normal stylesheet declaration regardless of specificity.
 * In browsers with the Popover API the panel renders in the top layer, so `zIndex` rarely matters there. It still applies to the positioned panel in older engines.
 * Contrast is your responsibility in a custom theme. Keep text and background comfortably apart, on light and dark pages alike.

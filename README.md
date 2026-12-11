@@ -13,7 +13,7 @@ Modern, theme-aware tooltips for **Svelte 5** as a simple action:
 - **Custom themes** via a plain object
 - **Desktop and mobile friendly** (hover, focus, tap, long-press)
 - **Keyboard friendly**: opens on focus, dismisses with `Escape`
-- **Top-layer rendering** via the native Popover API: never clipped and immune to z-index wars
+- **Top-layer rendering** via the native Popover API where available: not clipped and immune to z-index wars (fixed-position fallback otherwise)
 - **Native anchoring**: CSS anchor positioning keeps the panel glued to its target natively on modern browsers, with the JS engine as an automatic fallback
 - Smooth **enter and leave animation** (respects `prefers-reduced-motion`)
 - **Smart positioning**: stays on the preferred side, shifts to fit, and the arrow re-aims at the target
@@ -132,10 +132,10 @@ The target element receives an inline `anchor-name`, the panel gets the matching
 `position-anchor`, and the browser performs the positioning by itself:
 
 - `position-area` selects the side named by `placement`
-- `position-try-fallbacks` implements the `overflowBehavior` fallback order, mirroring the JS engine semantics
+- `position-try-fallbacks` implements the `overflowBehavior` fallback order: for `'shift'` it tries the same side shifted to the inline-start and inline-end corner regions, then the opposite side; for `'flip'` it tries the opposite side first, then the perpendicular sides. If no option avoids overflow, the browser applies the last option anyway.
 - the `offset` gap becomes a margin on the anchor edge (internal `--stt-offset` variable)
 - scroll repositioning is fully native, so scrolling costs zero JavaScript
-- JavaScript keeps the arrow aiming: it measures the post-layout result each frame to re-aim the arrow and to rewrite `data-placement` (arrow side and transform origin) when the browser chosen fallback shifts the panel
+- JavaScript keeps the arrow aiming: it measures the post-layout result after show and on resize to re-aim the arrow and to rewrite `data-placement` (arrow side and transform origin) when the browser chosen fallback shifts the panel
 
 Targets that live inside an open popover, and older browsers, automatically fall
 back to the built-in JS engine. Panels whose native layout degenerates (for
@@ -157,16 +157,16 @@ API is unchanged.
 
 Detection order:
 
-1. `data-theme` / `data-color-scheme` / `data-bs-theme` on `<html>` or `<body>`
-2. `.dark` / `.theme-dark` class
-3. CSS `color-scheme`
+1. `data-theme` / `data-color-scheme` / `data-bs-theme` on `<html>` or `<body>` (`<html>` first)
+2. `.dark` / `.theme-dark` or `.light` / `.theme-light` class (`<html>` first)
+3. CSS `color-scheme`, when it names exactly one scheme
 4. `prefers-color-scheme` media query
 
 ### Force light or dark
 
 ```svelte
-<button use:tooltip={{ content: 'Light panel', theme: 'light' }}>Light</button>
-<button use:tooltip={{ content: 'Dark panel', theme: 'dark' }}>Dark</button>
+<button use:tooltip={{ content: 'Dark panel for light pages', theme: 'light' }}>Light</button>
+<button use:tooltip={{ content: 'Light panel for dark pages', theme: 'dark' }}>Dark</button>
 ```
 
 ### Custom theme
@@ -202,7 +202,7 @@ Theme fields: `background`, `color`, `border`, `shadow`, `borderRadius`, `fontSi
 
 ## Accessibility
 
-- Tooltips render with `role="tooltip"` and are wired up via `aria-describedby`
+- Tooltips render with `role="tooltip"` and are wired up via `aria-describedby` while open
 - Focusable elements open the tooltip on keyboard focus
 - Pressing `Escape` dismisses an open tooltip
 - Animations are disabled when the user prefers reduced motion
@@ -239,6 +239,28 @@ Library source lives in `src/lib`. The showcase app lives in `src/routes`.
 ---
 
 ## Release Notes
+
+### [1.1.2] - 2026-12-12
+
+#### Fixed
+
+- Pen hover tooltips now hide when the stylus leaves the target.
+- Disabling a tooltip or emptying its content during the fade-out no longer strands an invisible panel.
+- `onHide` fires once per showing and no longer fires during destroy; panel removal still happens if `onHide` throws.
+- `Escape` cancels a pending show instead of letting the tooltip appear afterwards.
+- Hover and focus no longer dismiss each other early.
+- Rich HTML content is no longer reset by unrelated updates while visible.
+- Explicit `undefined` option values no longer clobber defaults or crash; non-finite timing values fall back to defaults.
+- The `flip` strategy arrow re-aims at the target after clamping.
+- A pre-existing inline `anchor-name` on the target is no longer overwritten.
+- Native anchor mode hands off-screen panels back to the JS engine.
+- Multi-touch long-press, slide-off tap, and cancelled-touch click handling are corrected.
+- Theme detection no longer matches substrings such as `twilight` or `darkness`, and class priority matches attribute priority.
+
+#### Changed
+
+- Corrected the light and dark panel labels in the theming example, the documented theme detection order, and the descriptions of `aria-describedby` timing, top layer support, and native anchor fallbacks.
+- Demo and build polish: playground snippet escaping, clipboard confirmation only after a successful copy, labelled sliders, scrollable mobile navigation, validated `BASE_PATH`, a type-check step in the deploy workflow, and removal of the unused `@sveltejs/adapter-auto` dev dependency.
 
 ### [1.1.1] - 2026-12-11
 

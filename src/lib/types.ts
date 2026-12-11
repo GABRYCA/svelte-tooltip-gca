@@ -6,8 +6,10 @@ export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 /**
  * How the tooltip behaves when it overflows the viewport.
- * - `'shift'` — stay on the preferred side, slide along the cross-axis, and
- *   re-aim the arrow at the target (default).
+ * - `'shift'` — stay on the preferred side when it fits on the primary axis,
+ *   slide along the cross-axis, and re-aim the arrow at the target; only
+ *   when the preferred side has no room does it move to the opposite side
+ *   (default).
  * - `'flip'` — legacy strategy: try the opposite side, then perpendicular
  *   sides. Kept for backwards compatibility; prefer `'shift'`.
  */
@@ -63,9 +65,11 @@ export interface TooltipOptions {
 	/**
 	 * Viewport-overflow strategy.
 	 *
-	 * - `'shift'` **(default)** — the tooltip stays on its preferred side and
-	 *   slides along the cross-axis so it remains fully visible. The arrow
-	 *   re-aims at the target element even when the panel is off-centre.
+	 * - `'shift'` **(default)** — the tooltip stays on its preferred side when
+	 *   it fits on the primary axis and slides along the cross-axis so it
+	 *   remains fully visible. The arrow re-aims at the target element even
+	 *   when the panel is off-centre. Only when the preferred side has no
+	 *   room at all does it move to the opposite side.
 	 * - `'flip'` — legacy behaviour: the tooltip tries the opposite side, then
 	 *   perpendicular sides. Useful in edge-cases where shifting would look odd
 	 *   (e.g. very wide tooltips in narrow viewports).

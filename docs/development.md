@@ -38,7 +38,7 @@ Prefer npm. Continuous integration installs with `npm ci` from `package-lock.jso
 
 * SvelteKit 3 configuration lives on the `sveltekit({...})` Vite plugin in `vite.config.ts`. There is intentionally no `svelte.config.js`.
 * Runes are forced for all non-`node_modules` files. `src/lib/tooltip.svelte.ts` is a runes module (the action), not a component. Keep the filename.
-* Internal imports in `src/lib` use `#lib` package imports and `.js` extensions for NodeNext module resolution. Do not rewrite them to `.ts` specifiers.
+* Internal imports in `src/lib` use relative `.js` extensions for NodeNext module resolution. Do not rewrite them to `.ts` specifiers. Demo code in `src/routes` imports the library through the `#lib` package import instead.
 * `tsconfig.json` extends `$app/tsconfig`, so `svelte-kit sync` must run first. Every script above already does this.
 * TypeScript stays on the 6.x line (`^6.0.3`, the latest 6.x release). Reason: `svelte-check` 4.7.9 declares peer `typescript` `^5.0.0 || ^6.0.0`, and `@sveltejs/package` 3.0.3 declares peer `^6.0.0`. TypeScript 7 releases exist, but installing one breaks `npm run check` (verified: `svelte-check` crashes loading its TypeScript 6 module). Recheck the peer ranges of both tools before ever moving TypeScript.
 * `base` is empty in dev. Production builds read `BASE_PATH` from the environment and it must start with `/`. CI sets `/svelte-tooltip-gca`.

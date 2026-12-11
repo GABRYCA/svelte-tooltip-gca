@@ -27,7 +27,7 @@ Use `theme: 'auto'` (default), `'light'`, or `'dark'`, or pass a custom `Tooltip
 
 ## Is the tooltip accessible?
 
-Yes, with your help on naming and content. Tooltips render with `role="tooltip"`, connect to their target through `aria-describedby`, open on keyboard focus, dismiss with `Escape`, and respect `prefers-reduced-motion`. You still provide accessible names for icon controls and keep essential content out of the tooltip. See [Accessibility](accessibility.md).
+Yes, with your help on naming and content. Tooltips render with `role="tooltip"`, connect to their target through `aria-describedby` while open, open on keyboard focus, dismiss with `Escape`, and respect `prefers-reduced-motion`. You still provide accessible names for icon controls and keep essential content out of the tooltip. See [Accessibility](accessibility.md).
 
 ## How does it avoid being clipped by overflow?
 

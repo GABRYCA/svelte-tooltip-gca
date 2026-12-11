@@ -10,6 +10,8 @@ on:
       - 'context7.json'
       - 'package.json'
       - 'src/lib/**'
+      - 'src/routes/seo.ts'
+      - 'scripts/generate-ai-docs.mjs'
       - 'static/llms.txt'
       - 'static/llms-full.txt'
   workflow_dispatch:
@@ -26,7 +28,7 @@ jobs:
           CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
         if: env.CONTEXT7_API_KEY != ''
         run: |
-          curl -s -X POST https://context7.com/api/v1/refresh \
+          curl -s --fail -X POST https://context7.com/api/v1/refresh \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $CONTEXT7_API_KEY" \
             -d '{"libraryName": "/gabryca/svelte-tooltip-gca"}'

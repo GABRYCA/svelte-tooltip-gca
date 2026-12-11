@@ -15,7 +15,7 @@
 	<title>{title}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={siteUrl} />
-	<link rel="llms.txt" href="https://gabryca.github.io/svelte-tooltip-gca/llms.txt" />
+	<link rel="llms.txt" href={`${siteUrl}llms.txt`} />
 
 	<!-- Open Graph -->
 	<meta property="og:type" content="website" />

@@ -38,6 +38,7 @@ export function anchorPositioningSupported(): boolean {
 			cachedAnchorSupport =
 				CSS.supports('position-area', 'top') &&
 				CSS.supports('anchor-name', '--stt-probe') &&
+				CSS.supports('position-anchor', '--stt-probe') &&
 				CSS.supports('position-try-fallbacks', 'top, bottom') &&
 				CSS.supports('position-try-fallbacks', 'flip-block');
 		}
@@ -88,6 +89,8 @@ export function derivePlacement(
 	return { placement: best, gap: bestGap };
 }
 
+const PLACEMENTS: readonly TooltipPlacement[] = ['top', 'bottom', 'left', 'right'];
+
 export function computePosition(
 	target: DOMRect,
 	tooltip: DOMRect,
@@ -97,10 +100,14 @@ export function computePosition(
 	viewport?: { width: number; height: number }
 ): PositionResult {
 	const safeOffset = Number.isFinite(offset) ? (offset as number) : 8;
-	if (overflowBehavior === 'flip') {
-		return computeFlip(target, tooltip, preferred, safeOffset, viewport);
+	// JS consumers can pass anything; an unknown placement must degrade to
+	// 'top' instead of producing NaN coordinates.
+	const safePreferred = PLACEMENTS.includes(preferred) ? preferred : 'top';
+	const safeOverflow = overflowBehavior === 'flip' ? 'flip' : 'shift';
+	if (safeOverflow === 'flip') {
+		return computeFlip(target, tooltip, safePreferred, safeOffset, viewport);
 	}
-	return computeShift(target, tooltip, preferred, safeOffset, viewport);
+	return computeShift(target, tooltip, safePreferred, safeOffset, viewport);
 }
 
 /* ------------------------------------------------------------------ */
@@ -152,13 +159,13 @@ function computeFlip(
 		const pos = place(target, tooltip, placement, offset);
 		if (fitsAll(pos, tooltip, vw, vh)) {
 			const clamped = clampToViewport({ ...pos, placement }, tooltip, vw, vh);
-			return { ...clamped, arrowOffset: -1 };
+			return { ...clamped, arrowOffset: aimArrow(target, tooltip, clamped, placement) };
 		}
 	}
 
 	const fallback = place(target, tooltip, preferred, offset);
 	const clamped = clampToViewport({ ...fallback, placement: preferred }, tooltip, vw, vh);
-	return { ...clamped, arrowOffset: -1 };
+	return { ...clamped, arrowOffset: aimArrow(target, tooltip, clamped, preferred) };
 }
 
 /* ------------------------------------------------------------------ */

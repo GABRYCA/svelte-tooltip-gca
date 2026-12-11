@@ -8,9 +8,9 @@ The action wires the tooltip into the accessibility tree and supports keyboard u
 ## What the library does
 
 * The panel has `role="tooltip"`.
-* The target gains an `aria-describedby` reference to the panel id while the panel exists. Existing `aria-describedby` values are preserved and the panel id is appended. On destroy, only the panel id is removed again; an emptied attribute is removed entirely.
+* The target gains an `aria-describedby` reference to the panel id while the panel is shown. Existing `aria-describedby` values are preserved and the panel id is appended. When hiding begins, only the panel id is removed again; an emptied attribute is removed entirely.
 * Panel ids are generated per tooltip instance and per showing, using a time based prefix plus a random suffix, so two tooltips never share an id.
-* The panel carries `aria-hidden` outside the visible state and drops it while shown. The arrow is always `aria-hidden="true"`.
+* The panel carries `aria-hidden="true"` outside the visible state and `aria-hidden="false"` while shown. The arrow is always `aria-hidden="true"`.
 * Keyboard focus on the target (or a descendant of a container target) opens the tooltip when `showOnFocus` is true (the default).
 * `Escape` dismisses a visible tooltip immediately.
 * Animations are disabled when the user sets `prefers-reduced-motion: reduce`. The stylesheet removes transitions and the hide path skips the removal wait.

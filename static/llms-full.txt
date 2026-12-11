@@ -2,7 +2,7 @@
 
 > Modern, theme-aware tooltip action (use:tooltip) for Svelte 5: automatic light/dark themes, mobile touch support, top-layer Popover API rendering, native CSS anchor positioning with a JS fallback engine, and zero dependencies. Docs, quick start, API reference and live playground.. MIT licensed, no runtime dependencies, peer dependency `svelte ^5.0.0`.
 
-This file contains the full documentation for the `svelte-tooltip-gca` package (v1.1.1), covering installation, usage, options, theming, mobile behavior, accessibility and the FAQ in a single file without fetching multiple pages.
+This file contains the full documentation for the `svelte-tooltip-gca` package (v1.1.2), covering installation, usage, options, theming, mobile behavior, accessibility and the FAQ in a single file without fetching multiple pages.
 
 ## What it is
 
@@ -15,7 +15,7 @@ Key features:
 - Custom themes via a plain object
 - Desktop and mobile friendly (hover, focus, tap, long-press)
 - Keyboard friendly: opens on focus, dismisses with `Escape`
-- Top-layer rendering via the native Popover API: never clipped and immune to z-index wars
+- Top-layer rendering via the native Popover API where available: not clipped and immune to z-index wars (fixed-position fallback otherwise)
 - Native CSS anchor positioning (Baseline 2026) with an automatic JS engine fallback for older browsers
 - Smooth enter and leave animation (respects `prefers-reduced-motion`)
 - Smart positioning: stays on the preferred side, shifts to fit, arrow re-aims at the target
@@ -87,12 +87,12 @@ On browsers that support CSS anchor positioning (Baseline 2026: Chrome/Edge 125+
 From version 1.1.0 the action uses the browser's native CSS anchor positioning whenever it is supported (Baseline 2026: Chrome/Edge 125+, Firefox 145+, Safari 27+). The target element gets an inline `anchor-name`, the panel gets the matching `position-anchor`, and the browser performs the positioning itself:
 
 - `position-area` selects the side named by `placement`
-- `position-try-fallbacks` implements the `overflowBehavior` fallback order (mirror of the JS engine semantics)
+- `position-try-fallbacks` implements the `overflowBehavior` fallback order: for `'shift'` it tries the same side shifted to the inline-start and inline-end corner regions, then the opposite side; for `'flip'` it tries the opposite side first, then the perpendicular sides. If no option avoids overflow, the browser applies the last option anyway.
 - the gap from `offset` becomes a margin on the anchor edge via the internal `--stt-offset` variable
 - scroll repositioning is fully native and costs zero JavaScript
-- JavaScript keeps only the arrow aiming: it measures the post-layout result each frame and rewrites `data-placement` (arrow side and transform origin) plus the arrow offset
+- JavaScript keeps only the arrow aiming: it measures the post-layout result after show and on resize, and rewrites `data-placement` (arrow side and transform origin) plus the arrow offset
 
-Targets that live inside an open popover and browsers without support automatically fall back to the built-in JS engine. No configuration is required and the public API is unchanged.
+Targets that live inside an open popover, browsers without support, and panels whose native layout degenerates (for example targets in a sticky or transformed ancestor) automatically fall back to the built-in JS engine. No configuration is required and the public API is unchanged.
 
 ## Theming
 
@@ -100,9 +100,9 @@ Targets that live inside an open popover and browsers without support automatica
 
 Detection order:
 
-1. `data-theme` / `data-color-scheme` / `data-bs-theme` on `<html>` or `<body>`
-2. `.dark` / `.theme-dark` class
-3. CSS `color-scheme`
+1. `data-theme` / `data-color-scheme` / `data-bs-theme` on `<html>` or `<body>` (`<html>` first)
+2. `.dark` / `.theme-dark` or `.light` / `.theme-light` class (`<html>` first)
+3. CSS `color-scheme`, when it names exactly one scheme
 4. `prefers-color-scheme` media query
 
 ### Force light or dark
@@ -135,7 +135,7 @@ Theme fields: `background`, `color`, `border`, `shadow`, `borderRadius`, `fontSi
 
 ## Accessibility
 
-- Tooltips render with `role="tooltip"` and are wired up via `aria-describedby`
+- Tooltips render with `role="tooltip"` and are wired up via `aria-describedby` while open
 - Focusable elements open the tooltip on keyboard focus
 - Pressing `Escape` dismisses an open tooltip
 - Animations are disabled when the user prefers reduced motion (`prefers-reduced-motion: reduce`)
@@ -156,7 +156,9 @@ import type {
   TooltipOptions,
   TooltipTheme,
   TooltipThemeMode,
-  TooltipPlacement
+  TooltipPlacement,
+  TooltipOverflowBehavior,
+  ResolvedTooltipOptions
 } from 'svelte-tooltip-gca';
 ```
 
@@ -184,11 +186,11 @@ Use theme: 'auto' (default), 'light' or 'dark', or pass a custom TooltipTheme ob
 
 ### Is the tooltip accessible?
 
-Yes. Tooltips render with role="tooltip", are connected to their target via aria-describedby, open on keyboard focus, dismiss with Escape, and animations respect prefers-reduced-motion.
+Yes. Tooltips render with role="tooltip", are connected to their target via aria-describedby while open, open on keyboard focus, dismiss with Escape, and animations respect prefers-reduced-motion.
 
 ### How does it avoid being clipped by overflow?
 
-Tooltips render in the browser's top layer using the native Popover API, so they are never clipped by overflow: hidden containers and are immune to z-index conflicts.
+Where the Popover API is available, tooltips render in the browser's top layer, so they are not clipped by overflow: hidden containers and are immune to z-index conflicts. Older browsers use a fixed-position panel instead.
 
 ### Does it use CSS anchor positioning?
 
