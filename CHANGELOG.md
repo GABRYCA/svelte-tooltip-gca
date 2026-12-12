@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Flattened the demo styling: solid header instead of a blurred one, smaller radii, subtler shadows, no hover lift transforms, no one-sided accent bars on headings and panels, and tighter hero and section spacing. No gradients were added.
 - Replaced long dashes and ampersands in demo text, page titles, and generated documentation with plain words and punctuation. Table cells that showed a dash now read `required` or `none`.
 
+### Fixed
+
+- Synced the version stated in `docs/index.md` with `package.json` (1.1.2). It still said 1.1.1.
+
 ## [1.1.2] - 2026-12-12
 
 ### Changed

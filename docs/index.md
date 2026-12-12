@@ -3,7 +3,7 @@ title: Introduction
 description: Documentation for the svelte-tooltip-gca Svelte 5 tooltip action. Installation, API reference, theming, placement, touch behaviour, accessibility, examples, and troubleshooting.
 ---
 
-Documentation for `svelte-tooltip-gca` version 1.1.1. The package is a tooltip action for Svelte 5. You attach it to any element with `use:tooltip` and pass either a string or an options object.
+Documentation for `svelte-tooltip-gca` version 1.1.2. The package is a tooltip action for Svelte 5. You attach it to any element with `use:tooltip` and pass either a string or an options object.
 
 ## Start here
 
@@ -25,7 +25,7 @@ Read this section first, then open only the file you need.
 Canonical facts:
 
 * Package name: `svelte-tooltip-gca`
-* Current version in this tree: `1.1.1`
+* Current version in this tree: `1.1.2`
 * Runtime dependencies: none
 * Peer dependency: `svelte` `^5.0.0`
 * Main export: the `tooltip` Svelte action, imported from `svelte-tooltip-gca`
