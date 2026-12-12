@@ -80,7 +80,7 @@ Start with the [introduction](docs/index.md) or jump straight to [Getting starte
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `content` | `string` | — | Tooltip text (required for object form) |
+| `content` | `string` | required | Tooltip text |
 | `html` | `boolean` | `false` | Render content as HTML (trusted only) |
 | `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Preferred side |
 | `overflowBehavior` | `'shift' \| 'flip'` | `'shift'` | Viewport-overflow strategy (see below); native on anchor-positioning browsers |
@@ -98,7 +98,7 @@ Start with the [introduction](docs/index.md) or jump straight to [Getting starte
 | `longPressDuration` | `number` | `400` | Long-press ms |
 | `touchHideDelay` | `number` | `3000` | Auto-hide on touch (`0` = off) |
 | `showOnFocus` | `boolean` | `true` | Show on keyboard focus |
-| `onShow` / `onHide` | `() => void` | — | Lifecycle callbacks |
+| `onShow` / `onHide` | `() => void` | none | Lifecycle callbacks |
 
 ### Overflow behavior
 
@@ -197,7 +197,7 @@ Theme fields: `background`, `color`, `border`, `shadow`, `borderRadius`, `fontSi
 ## Mobile
 
 - **`touchBehavior: 'tap'`** (default), first tap shows, second or outside tap hides
-- **`touchBehavior: 'longpress'`**, press and hold to show (cancelled if the finger moves — e.g. to scroll)
+- **`touchBehavior: 'longpress'`**, press and hold to show (cancelled if the finger moves, for example to scroll)
 - Auto-hides after `touchHideDelay` (default 3s)
 
 ## Accessibility

@@ -1,6 +1,6 @@
-# svelte-tooltip-gca — complete documentation
+# svelte-tooltip-gca: complete documentation
 
-> Modern, theme-aware tooltip action (use:tooltip) for Svelte 5: automatic light/dark themes, mobile touch support, top-layer Popover API rendering, native CSS anchor positioning with a JS fallback engine, and zero dependencies. Docs, quick start, API reference and live playground.. MIT licensed, no runtime dependencies, peer dependency `svelte ^5.0.0`.
+> Theme-aware tooltip action for Svelte 5: auto light and dark themes, touch support, Popover API, native anchor positioning, zero dependencies. MIT licensed, no runtime dependencies, peer dependency `svelte ^5.0.0`.
 
 This file contains the full documentation for the `svelte-tooltip-gca` package (v1.1.2), covering installation, usage, options, theming, mobile behavior, accessibility and the FAQ in a single file without fetching multiple pages.
 
@@ -54,7 +54,7 @@ Peer dependency: `svelte` ^5.0.0. The package has zero runtime dependencies.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `content` | `string` | — | Tooltip text (required for object form) |
+| `content` | `string` | required | Tooltip text |
 | `html` | `boolean` | `false` | Render content as HTML (trusted only) |
 | `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Preferred side |
 | `overflowBehavior` | `'shift' \| 'flip'` | `'shift'` | Viewport-overflow strategy |
@@ -72,7 +72,7 @@ Peer dependency: `svelte` ^5.0.0. The package has zero runtime dependencies.
 | `longPressDuration` | `number` | `400` | Long-press ms |
 | `touchHideDelay` | `number` | `3000` | Auto-hide on touch (`0` = off) |
 | `showOnFocus` | `boolean` | `true` | Show on keyboard focus |
-| `onShow` / `onHide` | `() => void` | — | Lifecycle callbacks |
+| `onShow` / `onHide` | `() => void` | none | Lifecycle callbacks |
 
 ### Overflow behavior
 
@@ -111,7 +111,7 @@ Pass `theme: 'light'` or `theme: 'dark'` in the options object.
 
 ### Custom theme
 
-Pass a partial `TooltipTheme` object — only override what you need:
+Pass a partial `TooltipTheme` object. Override only what you need:
 
 ```ts
 import type { TooltipTheme } from 'svelte-tooltip-gca';
@@ -130,7 +130,7 @@ Theme fields: `background`, `color`, `border`, `shadow`, `borderRadius`, `fontSi
 ## Mobile
 
 - `touchBehavior: 'tap'` (default): first tap shows, second or outside tap hides
-- `touchBehavior: 'longpress'`: press and hold to show (cancelled if the finger moves — e.g. to scroll)
+- `touchBehavior: 'longpress'`: press and hold to show (cancelled if the finger moves, for example to scroll)
 - Auto-hides after `touchHideDelay` (default 3s)
 
 ## Accessibility
@@ -166,39 +166,39 @@ import type {
 
 ### What is svelte-tooltip-gca?
 
-svelte-tooltip-gca is a modern, theme-aware tooltip library for Svelte 5. It ships as a single Svelte action (use:tooltip) with zero dependencies, automatic light and dark themes, mobile touch support, and top-layer rendering through the native Popover API.
+A tooltip library for Svelte 5 shipped as a single action, use:tooltip. Zero runtime dependencies, automatic light and dark themes, touch support, and top layer rendering through the Popover API are built in.
 
 ### How do I install svelte-tooltip-gca?
 
-Run npm install svelte-tooltip-gca. The package requires Svelte 5 (^5.0.0) as a peer dependency and works in SvelteKit, Vite and any Svelte 5 app.
+Run npm install svelte-tooltip-gca. Svelte 5 (^5.0.0) is the only peer dependency. It works in SvelteKit, Vite, and any Svelte 5 app.
 
 ### How do I add a tooltip to an element?
 
-Import the tooltip action and attach it with use:tooltip. Pass a string (use:tooltip={'Hello'}) for the simplest case, or an options object (use:tooltip={{ content: 'Hello', placement: 'right', delay: 200 }}) for full control.
+Import the tooltip action and attach it with use:tooltip. Pass a string (use:tooltip={'Hello'}) for plain text, or an options object for placement, theme, delay, and more.
 
 ### Does it work on mobile and touch devices?
 
-Yes. On touch devices the default behavior is tap-to-toggle, with an optional long-press mode (touchBehavior: 'longpress'). Tapping outside dismisses the tooltip, and it auto-hides after touchHideDelay (default 3000ms).
+Yes. Tap toggles the tooltip by default. Long-press is optional with touchBehavior: 'longpress'. Tapping outside dismisses it, and it auto-hides after touchHideDelay (default 3000ms).
 
 ### How do I theme the tooltip?
 
-Use theme: 'auto' (default), 'light' or 'dark', or pass a custom TooltipTheme object with fields such as background, color, borderRadius, padding, shadow and maxWidth.
+Use theme: 'auto' (default), 'light', or 'dark', or pass a custom TooltipTheme object. The built-in names describe the page: 'light' gives a dark panel for light pages.
 
 ### Is the tooltip accessible?
 
-Yes. Tooltips render with role="tooltip", are connected to their target via aria-describedby while open, open on keyboard focus, dismiss with Escape, and animations respect prefers-reduced-motion.
+Yes. Tooltips use role="tooltip" and link to their target with aria-describedby while open. They open on keyboard focus, close with Escape, and respect prefers-reduced-motion.
 
 ### How does it avoid being clipped by overflow?
 
-Where the Popover API is available, tooltips render in the browser's top layer, so they are not clipped by overflow: hidden containers and are immune to z-index conflicts. Older browsers use a fixed-position panel instead.
+Where supported, the Popover API renders tooltips in the top layer, clear of overflow: hidden containers and stacking conflicts. Older browsers get a fixed panel instead.
 
 ### Does it use CSS anchor positioning?
 
-Yes. When the browser supports CSS anchor positioning (Baseline 2026: Chrome/Edge 125+, Firefox 145+, Safari 27+), the target and panel are tied together natively with anchor-name/position-anchor and the browser handles placement, viewport overflow and scroll tracking via position-area and position-try-fallbacks, with no JavaScript at all during scroll. Older browsers automatically fall back to the built-in JS positioning engine. No configuration is required and the public API is unchanged.
+Yes, where supported. The browser places the panel and tracks scroll natively. Older browsers fall back to the built-in JS engine. No setup is required.
 
 ### Does svelte-tooltip-gca have any dependencies?
 
-No runtime dependencies. The only peer dependency is Svelte 5 (^5.0.0).
+None at runtime. The only peer dependency is Svelte 5 (^5.0.0).
 
 ## Links
 
@@ -210,4 +210,4 @@ No runtime dependencies. The only peer dependency is Svelte 5 (^5.0.0).
 
 ## License
 
-MIT — see the LICENSE file in the repository.
+MIT. See the LICENSE file in the repository.

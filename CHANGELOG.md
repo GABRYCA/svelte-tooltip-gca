@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Shortened the demo page copy throughout: hero, playground labels, example cards, API defaults, behavior notes, and FAQ answers are now one or two short sentences.
+- Removed the highlights section, hero stats strip, and eyebrow label from the demo, replaced emoji icons and the text glyph logo with a plain inline SVG mark, and dropped the traffic-light decorations from code headers.
+- Flattened the demo styling: solid header instead of a blurred one, smaller radii, subtler shadows, no hover lift transforms, no one-sided accent bars on headings and panels, and tighter hero and section spacing. No gradients were added.
+- Replaced long dashes and ampersands in demo text, page titles, and generated documentation with plain words and punctuation. Table cells that showed a dash now read `required` or `none`.
+
 ## [1.1.2] - 2026-12-12
 
 ### Changed

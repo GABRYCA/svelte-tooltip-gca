@@ -45,7 +45,7 @@
     };
 
     // Playground State
-    let pgContent = $state("✨ Smooth Svelte 5 tooltip!");
+    let pgContent = $state("Smooth Svelte 5 tooltip!");
     let pgPlacement = $state<TooltipPlacement>("top");
     let pgDelay = $state(120);
     let pgDuration = $state(200);
@@ -344,7 +344,7 @@ import type {
     <header class="header">
         <div class="header-inner">
             <a class="brand" href={resolve("/")} aria-label="svelte-tooltip-gca home">
-                <span class="logo" aria-hidden="true">◎</span>
+                <span class="logo" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18" focusable="false"><circle cx="9" cy="9" r="3" fill="currentColor"></circle><circle cx="9" cy="9" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle></svg></span>
                 <div>
                     <strong>svelte-tooltip-gca</strong>
                     <span class="badge">Svelte 5</span>
@@ -391,17 +391,13 @@ import type {
         <section class="hero" aria-labelledby="hero-title">
             <div class="hero-grid">
                 <div class="hero-copy">
-                    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> npm package · v{version}
-                    </p>
                     <h1 id="hero-title">
                         Tooltips that stay<br/>
                         <span class="svelte-text">in the flow.</span>
                     </h1>
                     <p class="lede">
-                        A small, dependency-free <code>use:tooltip</code> action for Svelte 5.
-                        It handles themes, touch, keyboard focus, animation, and viewport-aware
-                        positioning for you, anchoring the panel natively via CSS anchor
-                        positioning on modern browsers.
+                        A dependency-free <code>use:tooltip</code> action for Svelte 5, with auto
+                        themes, touch and keyboard support, and viewport-aware placement.
                     </p>
 
                     <div class="install-pill-wrap">
@@ -424,40 +420,19 @@ import type {
                     </div>
 
                     <div class="hero-actions">
-                        <a class="btn primary" href="#playground">Try Live Playground</a>
+                        <a class="btn primary" href="#playground">Try the playground</a>
                         <button
                                 class="btn ghost"
                                 use:tooltip={{
                                 content:
-                                    "This tooltip portals to document.body via Popover API so it never clips!",
+                                    "Rendered in the top layer, so it never clips.",
                                 placement: "bottom",
                             }}
                         >
-                            Hover Preview
+                            Hover preview
                         </button>
                     </div>
 
-                    <div class="hero-stats" role="group" aria-label="Package highlights">
-                        <div class="stat-item">
-                            <span class="stat-val">Svelte 5</span>
-                            <span class="stat-lbl">Runes native</span>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="stat-item">
-                            <span class="stat-val">Top layer</span>
-                            <span class="stat-lbl">Popover API</span>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="stat-item">
-                            <span class="stat-val">0 deps</span>
-                            <span class="stat-lbl">Runtime lean</span>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="stat-item">
-                            <span class="stat-val">CSS anchor</span>
-                            <span class="stat-lbl">Native positioning</span>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="hero-visual" role="group" aria-label="Interactive tooltip preview">
@@ -477,7 +452,6 @@ import type {
                             <span class="target-dot" aria-hidden="true"></span>
                             Try the tooltip
                         </button>
-                        <span class="stage-note">The arrow re-aims as the panel shifts.</span>
                     </div>
                     <div class="hero-demo">
                         <button
@@ -513,7 +487,7 @@ import type {
                         <button
                                 class="chip accent"
                                 use:tooltip={{
-                        content: "Solid Svelte orange theme",
+                        content: "Svelte orange theme",
                         theme: brandTheme,
                         placement: "top",
                     }}
@@ -527,16 +501,13 @@ import type {
 
         <!-- Live Playground Section -->
         <section id="playground" class="section">
-            <h2>Interactive Playground</h2>
-            <p class="section-intro">
-                Adjust parameters in real-time, test the animated feedback, and copy the generated Svelte 5 snippet.
-            </p>
+            <h2>Playground</h2>
 
             <div class="playground-card">
                 <div class="pg-grid">
                     <div class="pg-controls">
                         <div class="pg-field">
-                            <label for="pg-input-content">Tooltip Content</label>
+                            <label for="pg-input-content">Content</label>
                             <input id="pg-input-content" type="text" bind:value={pgContent} class="input-text"/>
                         </div>
 
@@ -552,7 +523,7 @@ import type {
                             </div>
 
                             <div class="pg-field">
-                                <label for="pg-select-preset">Theme Preset</label>
+                                <label for="pg-select-preset">Theme</label>
                                 <select id="pg-select-preset" bind:value={pgPreset} class="select-input">
                                     <option value="ocean">Ocean Blue</option>
                                     <option value="svelte">Svelte Orange</option>
@@ -565,7 +536,7 @@ import type {
                         <div class="pg-row sliders">
                             <div class="pg-field">
                                 <div class="label-with-val">
-                                    <label for="pg-range-delay">Show Delay</label>
+                                    <label for="pg-range-delay">Delay</label>
                                     <strong>{pgDelay}ms</strong>
                                 </div>
                                 <input id="pg-range-delay" type="range" min="0" max="800" step="20" bind:value={pgDelay}
@@ -574,7 +545,7 @@ import type {
 
                             <div class="pg-field">
                                 <div class="label-with-val">
-                                    <label for="pg-range-duration">Animation Duration</label>
+                                    <label for="pg-range-duration">Duration</label>
                                     <strong>{pgDuration}ms</strong>
                                 </div>
                                 <input id="pg-range-duration" type="range" min="0" max="600" step="20" bind:value={pgDuration}
@@ -583,7 +554,7 @@ import type {
 
                             <div class="pg-field">
                                 <div class="label-with-val">
-                                    <label for="pg-range-offset">Offset Gap</label>
+                                    <label for="pg-range-offset">Offset</label>
                                     <strong>{pgOffset}px</strong>
                                 </div>
                                 <input id="pg-range-offset" type="range" min="0" max="24" step="2" bind:value={pgOffset}
@@ -594,7 +565,7 @@ import type {
                         <div class="pg-field checkbox-field">
                             <label class="checkbox-label">
                                 <input type="checkbox" bind:checked={pgArrow}/>
-                                Show Pointer Arrow
+                                Arrow
                             </label>
                         </div>
                     </div>
@@ -602,18 +573,12 @@ import type {
                     <div class="pg-preview-area">
                         <div class="pg-stage">
                             <button class="pg-target-btn" use:tooltip={playgroundOptions}>
-                                Hover or Tap Me ⚡
+                                Hover or tap
                             </button>
-                            <p class="pg-stage-note">Live interactive tooltip target</p>
                         </div>
 
                         <div class="code-wrapper">
                             <div class="code-header">
-                                <div class="mac-dots">
-                                    <span class="dot red"></span>
-                                    <span class="dot yellow"></span>
-                                    <span class="dot green"></span>
-                                </div>
                                 <span class="code-lang">svelte</span>
                                 <button
                                         class="copy-code-btn"
@@ -636,9 +601,6 @@ import type {
 
         <section id="quick-start" class="section">
             <h2>Quick start</h2>
-            <p class="section-intro">
-                Install the package and attach the action to any HTML element.
-            </p>
 
             <div class="steps">
                 <article class="card step">
@@ -659,7 +621,7 @@ import type {
                         <pre class="code"><code>{@html htmlInstall}</code></pre>
                     </div>
                     <p class="hint">
-                        Requires <code>svelte</code> ^5.0.0 as a peer dependency.
+                        Needs <code>svelte</code> ^5.0.0.
                     </p>
                 </article>
 
@@ -680,9 +642,7 @@ import type {
                         </div>
                         <pre class="code"><code>{@html htmlImport}</code></pre>
                     </div>
-                    <p class="hint">
-                        Works in SvelteKit, Vite, and any Svelte 5 app.
-                    </p>
+
                 </article>
 
                 <article class="card step">
@@ -702,9 +662,7 @@ import type {
                         </div>
                         <pre class="code"><code>{@html htmlUse}</code></pre>
                     </div>
-                    <p class="hint">
-                        Pass a string, or an options object for full control.
-                    </p>
+
                 </article>
             </div>
 
@@ -712,11 +670,6 @@ import type {
                 <h3>Minimal example</h3>
                 <div class="code-wrapper">
                     <div class="code-header">
-                        <div class="mac-dots">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                        </div>
                         <span class="code-lang">svelte</span>
                         <button class="copy-code-btn" onclick={() => copyToClipboard(codeMinimal, 'qs-minimal')}>
                             {#if copiedId === 'qs-minimal'}
@@ -734,15 +687,11 @@ import type {
 
         <section id="examples" class="section">
             <h2>Live examples</h2>
-            <!--<p class="section-intro">
-                Hover on desktop or tap on mobile. Tooltips flip when space is
-                tight and stay above other content.
-            </p>-->
 
             <div class="grid">
                 <article class="card demo-card">
                     <h3>Basic</h3>
-                    <p>String shorthand for the most common case.</p>
+                    <p>A string is enough.</p>
                     <div class="demo-row">
                         <button
                                 class="btn secondary"
@@ -753,7 +702,7 @@ import type {
                         <button
                                 type="button"
                                 class="linkish"
-                                use:tooltip={"Works on any element — spans, icons, inputs…"}
+                                use:tooltip={"Works on buttons, spans, inputs and icons."}
                         >
                             or this text
                         </button>
@@ -762,9 +711,7 @@ import type {
 
                 <article class="card demo-card">
                     <h3>Placements</h3>
-                    <p>
-                        Preferred side with automatic flip near viewport edges.
-                    </p>
+                    <p>Flips near edges when space is tight.</p>
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
@@ -799,17 +746,13 @@ import type {
 
                 <article class="card demo-card">
                     <h3>Smart positioning</h3>
-                    <p>
-                        By default (<code>overflowBehavior: 'shift'</code>) the
-                        tooltip stays on its preferred side, slides to remain in
-                        the viewport, and the arrow re-aims at the target.
-                    </p>
+                    <p>Stays on its side and slides to fit. The arrow re-aims.</p>
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
                                 use:tooltip={{
                                 content:
-                                    "I stay on top and shift sideways — the arrow still points at my button!",
+                                    "Shifted to fit. The arrow still points at the button.",
                                 placement: "top",
                             }}
                         >
@@ -832,29 +775,29 @@ import type {
                                 class="btn secondary"
                                 use:tooltip={{
                                 content:
-                                    "Near the left edge — shifted right, arrow aims left.",
+                                    "Shifted right. Arrow aims left.",
                                 placement: "bottom",
                             }}
                         >
-                            ← edge
+                            Left edge
                         </button>
                         <span class="edge-spacer"></span>
                         <button
                                 class="btn secondary"
                                 use:tooltip={{
                                 content:
-                                    "Near the right edge — shifted left, arrow aims right.",
+                                    "Shifted left. Arrow aims right.",
                                 placement: "bottom",
                             }}
                         >
-                            edge →
+                            Right edge
                         </button>
                     </div>
                 </article>
 
                 <article class="card demo-card">
-                    <h3>Delay & animation</h3>
-                    <p>Tune show delay and animation duration.</p>
+                    <h3>Delay and fade</h3>
+                    <p>Tune delay and fade.</p>
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
@@ -889,7 +832,7 @@ import type {
 
                 <article class="card demo-card">
                     <h3>Rich content</h3>
-                    <p>Enable HTML for trusted markup (icons, emphasis).</p>
+                    <p>HTML for trusted markup only.</p>
                     <div class="demo-row">
                         <button
                                 class="btn secondary"
@@ -906,7 +849,7 @@ import type {
                                 class="btn secondary"
                                 use:tooltip={{
                                 content:
-                                    "Longer copy wraps nicely within maxWidth so multi-line tips stay readable on small screens.",
+                                    "Longer text wraps within maxWidth.",
                                 maxWidth: 220,
                                 placement: "bottom",
                             }}
@@ -918,10 +861,7 @@ import type {
 
                 <article class="card demo-card">
                     <h3>Forced themes</h3>
-                    <p>
-                        Override auto detection with <code>light</code> or
-                        <code>dark</code>.
-                    </p>
+                    <p>Force <code>light</code> or <code>dark</code>. Auto follows the page.</p>
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
@@ -955,10 +895,7 @@ import type {
 
                 <article class="card demo-card">
                     <h3>Custom themes</h3>
-                    <p>
-                        Pass a partial theme object — only override what you
-                        need.
-                    </p>
+                    <p>Override only what you need.</p>
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
@@ -992,18 +929,14 @@ import type {
                 </article>
 
                 <article class="card demo-card">
-                    <h3>Mobile / touch</h3>
-                    <p>
-                        On touch devices, tap toggles the tooltip (tap again or
-                        outside to dismiss). Long-press is optional and is
-                        cancelled if the finger moves.
-                    </p>
+                    <h3>Touch</h3>
+                    <p>Tap shows and hides. Long-press is optional.</p>
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
                                 use:tooltip={{
                                 content:
-                                    "Tap to show — tap again or outside to hide",
+                                    "Tap again or outside to hide.",
                                 touchBehavior: "tap",
                                 touchHideDelay: 4000,
                             }}
@@ -1024,20 +957,14 @@ import type {
                 </article>
 
                 <article class="card demo-card">
-                    <h3>Overflow-safe</h3>
-                    <p>
-                        Rendered via the native <code>popover</code> API in the
-                        browser's <em>top-layer</em> — immune to
-                        <code>overflow: hidden</code> and stacking context issues.
-                        Scroll tracking is native too, via CSS anchor positioning
-                        where supported.
-                    </p>
+                    <h3>No clipping</h3>
+                    <p>Top layer rendering. No clipping from overflow or stacking.</p>
                     <div class="clip-box">
                         <button
                                 class="btn secondary"
                                 use:tooltip={{
                                 content:
-                                    "I escape overflow: hidden containers via the top-layer",
+                                    "Escapes overflow: hidden.",
                                 placement: "top",
                             }}
                         >
@@ -1050,20 +977,11 @@ import type {
 
         <section id="theming" class="section">
             <h2>Theming</h2>
-            <!--<p class="section-intro">
-                By default tooltips use <code>theme: 'auto'</code>. Detection
-                order: page <code>data-theme</code> / <code>.dark</code> class → CSS <code>color-scheme</code> → <code>prefers-color-scheme</code>.
-            </p>-->
 
             <div class="card">
                 <h3>Custom theme object</h3>
                 <div class="code-wrapper">
                     <div class="code-header">
-                        <div class="mac-dots">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                        </div>
                         <span class="code-lang">ts</span>
                         <button class="copy-code-btn" onclick={() => copyToClipboard(codeCustomTheme, 'theme-code')}>
                             {#if copiedId === 'theme-code'}
@@ -1159,10 +1077,7 @@ import type {
         <section id="api" class="section">
             <h2>API reference</h2>
             <p class="section-intro">
-                <code>use:tooltip={"{params}"}</code> accepts a
-                <strong>string</strong>
-                or a
-                <strong>TooltipOptions</strong> object.
+                A string, or a <code>TooltipOptions</code> object.
             </p>
 
             <div class="card">
@@ -1180,8 +1095,8 @@ import type {
                         <tr>
                             <td><code>content</code></td>
                             <td>string</td>
-                            <td>—</td>
-                            <td>Tooltip text (required for object form)</td>
+                            <td>required</td>
+                            <td>Tooltip text</td>
                         </tr>
                         <tr>
                             <td><code>html</code></td>
@@ -1284,13 +1199,13 @@ import type {
                             <td><code>'shift' | 'flip'</code></td>
                             <td><code>'shift'</code></td>
                             <td>
-                                <code>'shift'</code> keeps the preferred side, slides the panel, and re-aims the arrow. On anchor-positioning browsers it maps to native <code>position-try-fallbacks</code>.
+                                <code>'shift'</code> stays on side and slides. Arrow re-aims.
                             </td>
                         </tr>
                         <tr>
                             <td><code>onShow</code> / <code>onHide</code></td>
                             <td><code>() =&gt; void</code></td>
-                            <td>—</td>
+                            <td>none</td>
                             <td>Lifecycle callbacks</td>
                         </tr>
                         </tbody>
@@ -1302,11 +1217,6 @@ import type {
                 <h3>Exports</h3>
                 <div class="code-wrapper">
                     <div class="code-header">
-                        <div class="mac-dots">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                        </div>
                         <span class="code-lang">ts</span>
                         <button class="copy-code-btn" onclick={() => copyToClipboard(codeExports, 'exports-code')}>
                             {#if copiedId === 'exports-code'}
@@ -1324,38 +1234,17 @@ import type {
             <div class="card" style="margin-top: 1rem;">
                 <h3>Behavior notes</h3>
                 <ul class="notes">
-                    <li>
-                        <strong>Escape dismisses:</strong> An open tooltip closes when you press <code>Escape</code>.
-                    </li>
-                    <li>
-                        <strong>Reduced motion:</strong> Disables animations automatically when <code>prefers-reduced-motion:
-                        reduce</code> is set.
-                    </li>
-                    <li>
-                        <strong>Native anchoring:</strong> When the browser supports CSS anchor
-                        positioning (Baseline 2026: Chrome/Edge 125+, Firefox 145+, Safari 27+),
-                        the tooltip is glued to its target by the browser itself
-                        (<code>position-anchor</code> + <code>position-area</code> +
-                        <code>position-try-fallbacks</code>), including during scroll, with zero
-                        JavaScript. Older browsers silently fall back to the JS engine.
-                    </li>
-                    <li>
-                        <strong>Long-press cancels on movement:</strong> Cancels opening if a touch turns into a scroll
-                        or drag.
-                    </li>
-                    <li>
-                        <strong>Live updates:</strong> Parameter reactive updates re-render and reposition tooltips
-                        seamlessly.
-                    </li>
+                    <li><code>Escape</code> closes an open tooltip.</li>
+                    <li>Reduced motion turns animation off.</li>
+                    <li>Modern browsers position the panel natively. Older browsers use the JS engine.</li>
+                    <li>Moving a finger cancels long-press.</li>
+                    <li>Options update live while a tooltip is open.</li>
                 </ul>
             </div>
         </section>
 
         <section id="faq" class="section">
             <h2>FAQ</h2>
-            <!--<p class="section-intro">
-                Quick answers about installing, using and theming tooltips in Svelte 5.
-            </p>-->
 
             <div class="faq-list">
                 {#each faqItems as item, index (item.question)}
@@ -1382,60 +1271,11 @@ import type {
             </div>
         </section>
 
-        <section class="section features">
-            <h2>Highlights:</h2>
-            <div class="feature-grid">
-                <div class="feature">
-                    <span class="feature-icon">✨</span>
-                    <h3>Svelte 5 action</h3>
-                    <p>
-                        <code>use:tooltip</code> on any element — no wrapper components required.
-                    </p>
-                </div>
-                <div class="feature">
-                    <span class="feature-icon">🌓</span>
-                    <h3>Auto theme</h3>
-                    <p>
-                        Detects dark/light from the page or system and switches automatically.
-                    </p>
-                </div>
-                <div class="feature">
-                    <span class="feature-icon">📱</span>
-                    <h3>Mobile ready</h3>
-                    <p>
-                        Tap or long-press on touch devices, with outside-dismiss and auto-hide.
-                    </p>
-                </div>
-                <div class="feature">
-                    <span class="feature-icon">🎹</span>
-                    <h3>Keyboard and a11y</h3>
-                    <p>
-                        Opens on focus, dismisses with <code>Escape</code>, wired up via <code>aria-describedby</code>.
-                    </p>
-                </div>
-                <div class="feature">
-                    <span class="feature-icon">🚀</span>
-                    <h3>Top-layer rendering</h3>
-                    <p>
-                        Uses the native <code>popover</code> API so tooltips live in the browser's top-layer.
-                    </p>
-                </div>
-                <div class="feature">
-                    <span class="feature-icon">🧭</span>
-                    <h3>Native anchoring</h3>
-                    <p>
-                        On modern browsers CSS anchor positioning keeps the panel on target
-                        natively, so scroll repositioning is free. Older browsers use the JS
-                        engine.
-                    </p>
-                </div>
-            </div>
-        </section>
     </main>
 
     <footer class="footer">
         <p>
-            <strong>svelte-tooltip-gca</strong> · MIT License · Built for
+            <strong>svelte-tooltip-gca</strong> v{version} · MIT · Built for
             <a href="https://svelte.dev" target="_blank" rel="noreferrer" aria-label="Svelte 5 (opens in a new tab)">Svelte 5</a>
         </p>
         <p class="footer-links">
@@ -1532,8 +1372,7 @@ import type {
         position: sticky;
         top: 0;
         z-index: 50;
-        backdrop-filter: blur(12px);
-        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
     }
 
@@ -1638,20 +1477,6 @@ import type {
         text-align: center;
     }
 
-    .eyebrow {
-        display: inline-block;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--accent-text);
-        background: var(--accent-soft);
-        padding: 0.3rem 0.7rem;
-        border-radius: 999px;
-        margin: 0 0 1rem;
-        border: 1px solid var(--border);
-    }
-
     .hero h1 {
         font-size: clamp(2.2rem, 5vw, 3.4rem);
         line-height: 1.1;
@@ -1735,44 +1560,6 @@ import type {
         color: #ffffff;
     }
 
-    /* Hero Stats Bar */
-    .hero-stats {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1.5rem;
-        margin: 1.5rem auto 2rem;
-        padding: 0.75rem 1.5rem;
-        background: var(--bg-elevated);
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        width: fit-content;
-        box-shadow: var(--shadow-sm);
-    }
-
-    .stat-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .stat-val {
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: var(--fg);
-    }
-
-    .stat-lbl {
-        font-size: 0.7rem;
-        color: var(--fg-muted);
-    }
-
-    .stat-divider {
-        width: 1px;
-        height: 1.25rem;
-        background: var(--border);
-    }
-
     .hero-actions {
         display: flex;
         gap: 0.75rem;
@@ -1803,7 +1590,6 @@ import type {
 
     .chip:hover {
         border-color: var(--border-strong);
-        transform: translateY(-1px);
     }
 
     .chip.accent {
@@ -1829,7 +1615,6 @@ import type {
 
     .btn:hover {
         text-decoration: none;
-        transform: translateY(-1px);
     }
 
     .btn.primary {
@@ -2013,13 +1798,6 @@ import type {
 
     .pg-target-btn:hover {
         background: var(--accent-hover);
-        transform: translateY(-2px);
-    }
-
-    .pg-stage-note {
-        margin: 0;
-        font-size: 0.75rem;
-        color: var(--fg-muted);
     }
 
     /* Code Block Header Wrapper */
@@ -2039,30 +1817,6 @@ import type {
         padding: 0.45rem 0.85rem;
         background: rgba(255, 255, 255, 0.03);
         border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .mac-dots {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-    }
-
-    .dot.red {
-        background: #ff5f56;
-    }
-
-    .dot.yellow {
-        background: #ffbd2e;
-    }
-
-    .dot.green {
-        background: #27c93f;
     }
 
     .code-lang {
@@ -2401,47 +2155,6 @@ import type {
         white-space: nowrap;
     }
 
-    .feature-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-    }
-
-    .feature {
-        background: var(--bg-elevated);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.25rem;
-        transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .feature:hover {
-        transform: translateY(-2px);
-        border-color: var(--border-strong);
-    }
-
-    .feature-icon {
-        font-size: 1.4rem;
-    }
-
-    .feature h3 {
-        margin: 0.5rem 0 0.35rem;
-        font-size: 1rem;
-    }
-
-    .feature p {
-        margin: 0;
-        color: var(--fg-muted);
-        font-size: 0.9rem;
-    }
-
-    .feature code {
-        font-size: 0.85em;
-        background: var(--bg-muted);
-        padding: 0.05em 0.3em;
-        border-radius: 4px;
-    }
-
     .edge-demo {
         display: flex;
         align-items: center;
@@ -2491,18 +2204,6 @@ import type {
             padding-top: 2.25rem;
         }
 
-        .hero-stats {
-            flex-direction: column;
-            border-radius: var(--radius);
-            gap: 0.75rem;
-            padding: 0.75rem 1rem;
-        }
-
-        .stat-divider {
-            width: 80%;
-            height: 1px;
-        }
-
         .playground-card {
             padding: 1rem;
         }
@@ -2517,7 +2218,7 @@ import type {
         }
     }
 
-    /* Small phones — keep everything inside the viewport. */
+    /* Small phones: keep everything inside the viewport. */
     @media (max-width: 480px) {
         main {
             padding: 0 0.75rem 3rem;
@@ -2564,19 +2265,6 @@ import type {
         .copy-pill-btn {
             font-size: 0.7rem;
             padding: 0.2rem 0.55rem;
-        }
-
-        .hero-stats {
-            gap: 0.6rem;
-            padding: 0.7rem 0.85rem;
-        }
-
-        .stat-val {
-            font-size: 0.8rem;
-        }
-
-        .stat-lbl {
-            font-size: 0.65rem;
         }
 
         .hero-actions {
@@ -2629,7 +2317,7 @@ import type {
             font-size: 0.95rem;
         }
 
-        /* Code header: tighter spacing so mac-dots + lang + Copy fit. */
+        /* Code header: tighter spacing so lang and Copy fit. */
         .code-header {
             padding: 0.4rem 0.6rem;
         }
@@ -2656,10 +2344,6 @@ import type {
             grid-template-columns: 1fr;
         }
 
-        .feature-grid {
-            grid-template-columns: 1fr;
-        }
-
         .demo-row {
             flex-wrap: wrap;
         }
@@ -2670,7 +2354,7 @@ import type {
         }
     }
 
-    /* Extra-tiny screens (≤360px) — last-resort tightening. */
+    /* Extra-tiny screens (≤360px): last-resort tightening. */
     @media (max-width: 360px) {
         .hero h1 {
             font-size: 1.65rem;
@@ -2728,8 +2412,8 @@ import type {
         --shadow-sm: 0 1px 2px rgba(27, 31, 36, 0.06);
         --shadow-md: 0 14px 34px rgba(27, 31, 36, 0.09);
         --shadow-lg: 0 24px 64px rgba(27, 31, 36, 0.13);
-        --radius: 18px;
-        --radius-sm: 11px;
+        --radius: 12px;
+        --radius-sm: 8px;
 
         color-scheme: light;
         background: var(--bg);
@@ -2853,9 +2537,8 @@ import type {
     }
 
     .header {
-        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
-        box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) 3%, transparent);
     }
 
     .header-inner {
@@ -2886,10 +2569,10 @@ import type {
     .logo {
         width: 2.2rem;
         height: 2.2rem;
-        border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-        border-radius: 12px;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
         background: var(--accent);
-        box-shadow: inset 0 -3px 0 color-mix(in srgb, #000 14%, transparent);
+        color: #ffffff;
     }
 
     .badge {
@@ -2943,7 +2626,7 @@ import type {
     }
 
     .hero {
-        padding: 5rem 0 3.75rem;
+        padding: 3.25rem 0 2.5rem;
         text-align: left;
     }
 
@@ -2958,36 +2641,12 @@ import type {
         min-width: 0;
     }
 
-    .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin: 0 0 1.15rem;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        color: var(--accent-text);
-        font-size: 0.72rem;
-        font-weight: 750;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-    }
-
-    .eyebrow-mark {
-        width: 0.55rem;
-        height: 0.55rem;
-        border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-
     .hero h1 {
         max-width: 11ch;
         margin: 0 0 1.25rem;
         font-size: clamp(2.9rem, 6vw, 5.1rem);
         line-height: 0.98;
-        letter-spacing: -0.065em;
+        letter-spacing: -0.04em;
         font-weight: 820;
     }
 
@@ -3007,8 +2666,7 @@ import type {
     .section-intro code,
     .demo-card p code,
     .hint code,
-    .notes li code,
-    .feature code {
+    .notes li code {
         padding: 0.12em 0.35em;
         border: 1px solid var(--border);
         border-radius: 5px;
@@ -3055,7 +2713,7 @@ import type {
 
     .hero-actions {
         justify-content: flex-start;
-        margin-bottom: 2.25rem;
+        margin-bottom: 0;
     }
 
     .btn {
@@ -3067,7 +2725,6 @@ import type {
     .btn.primary {
         background: var(--accent);
         color: #1b1f24;
-        box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 24%, transparent);
     }
 
     .btn.primary:hover {
@@ -3084,47 +2741,15 @@ import type {
         background: var(--bg-elevated);
     }
 
-    .hero-stats {
-        justify-content: flex-start;
-        width: auto;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-        gap: 1.1rem;
-    }
-
-    .stat-item {
-        align-items: flex-start;
-    }
-
-    .stat-val {
-        font-size: 0.82rem;
-        letter-spacing: -0.01em;
-    }
-
-    .stat-lbl {
-        font-size: 0.68rem;
-        color: var(--fg-subtle);
-    }
-
-    .stat-divider {
-        height: 2rem;
-        background: var(--border);
-    }
-
     .hero-visual {
         position: relative;
         min-width: 0;
         padding: 1rem;
         overflow: hidden;
-        border: 1px solid var(--border-strong);
-        border-top: 3px solid var(--accent);
-        border-radius: 22px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
         background: var(--bg-elevated);
-        box-shadow: var(--shadow-lg);
+        box-shadow: var(--shadow-sm);
     }
 
     .visual-header {
@@ -3188,14 +2813,12 @@ import type {
         font: inherit;
         font-size: 0.92rem;
         font-weight: 750;
-        box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 22%, transparent);
-        transition: transform 0.15s ease, background-color 0.15s ease;
+        transition: background-color 0.15s ease;
     }
 
     .visual-target:hover {
         background: var(--accent-hover);
         color: #1b1f24;
-        transform: translateY(-2px);
     }
 
     .target-dot {
@@ -3204,11 +2827,6 @@ import type {
         border-radius: 50%;
         background: currentColor;
         box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
-    }
-
-    .stage-note {
-        color: var(--fg-muted);
-        font-size: 0.78rem;
     }
 
     .hero-visual .hero-demo {
@@ -3239,25 +2857,14 @@ import type {
     }
 
     .section {
-        padding: 3.5rem 0 1rem;
+        padding: 2.75rem 0 1rem;
         scroll-margin-top: 5rem;
     }
 
     .section h2 {
-        display: flex;
-        align-items: center;
-        gap: 0.7rem;
         margin: 0 0 0.6rem;
         font-size: clamp(1.55rem, 3vw, 2rem);
         letter-spacing: -0.04em;
-    }
-
-    .section h2::before {
-        width: 0.45rem;
-        height: 1.65rem;
-        border-radius: 5px;
-        background: var(--accent);
-        content: "";
     }
 
     .section-intro {
@@ -3269,10 +2876,10 @@ import type {
 
     .playground-card {
         padding: clamp(1rem, 3vw, 1.5rem);
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg-elevated);
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-sm);
     }
 
     .pg-grid {
@@ -3331,7 +2938,6 @@ import type {
         border-radius: 10px;
         background: var(--accent);
         color: #1b1f24;
-        box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 22%, transparent);
     }
 
     .pg-target-btn:hover {
@@ -3343,14 +2949,13 @@ import type {
         background: var(--code-bg);
         border-color: var(--code-border);
         border-radius: var(--radius-sm);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .code-header {
         min-height: 2.4rem;
         padding: 0.45rem 0.7rem;
         border-bottom-color: var(--code-border);
-        background: var(--code-control-bg);
+        background: var(--code-bg);
     }
 
     .copy-code-btn {
@@ -3377,32 +2982,23 @@ import type {
         color: var(--code-muted);
     }
 
-    .dot.red {
-        background: var(--svelte-orange);
-    }
-
     .steps,
-    .grid,
-    .feature-grid {
+    .grid {
         gap: 1.1rem;
     }
 
     .card,
-    .feature,
     .faq-list {
         border-color: var(--border);
         border-radius: var(--radius);
         box-shadow: var(--shadow-sm);
     }
 
-    .card:hover,
-    .feature:hover {
+    .card:hover {
         border-color: var(--border-strong);
-        box-shadow: var(--shadow-md);
     }
 
-    .card h3,
-    .feature h3 {
+    .card h3 {
         letter-spacing: -0.02em;
     }
 
@@ -3416,7 +3012,6 @@ import type {
 
     .hint,
     .demo-card p,
-    .feature p,
     .notes li {
         line-height: 1.65;
     }
@@ -3464,20 +3059,6 @@ import type {
         border: 1px solid var(--border);
         background: var(--bg-muted);
         color: var(--accent-text);
-    }
-
-    .feature {
-        border-top: 3px solid var(--accent);
-    }
-
-    .feature-icon {
-        display: inline-grid;
-        width: 2.15rem;
-        height: 2.15rem;
-        place-items: center;
-        border-radius: 9px;
-        background: var(--accent-soft);
-        font-size: 1.15rem;
     }
 
     .faq-btn:hover {
@@ -3563,23 +3144,12 @@ import type {
             font-size: clamp(2.7rem, 13vw, 4.1rem);
         }
 
-        .hero-stats {
-            flex-direction: row;
-            align-items: flex-start;
-            gap: 0.8rem;
-        }
-
         .hero-actions {
             gap: 0.6rem;
         }
 
         .hero-actions .btn {
             flex: 1 1 12rem;
-        }
-
-        .stat-divider {
-            width: 1px;
-            height: 1.8rem;
         }
 
         .section {
@@ -3654,30 +3224,9 @@ import type {
             font-size: 0.7rem;
         }
 
-        .hero-stats {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
-            width: 100%;
-            align-items: flex-start;
-            gap: 0.65rem;
-        }
-
-        .stat-divider {
-            align-self: stretch;
-            height: auto;
-        }
-
-        .stat-val {
-            font-size: 0.74rem;
-        }
-
-        .stat-lbl {
-            font-size: 0.6rem;
-        }
-
         .hero-visual {
             padding: 0.75rem;
-            border-radius: 17px;
+            border-radius: 12px;
         }
 
         .visual-stage {
@@ -3720,8 +3269,7 @@ import type {
         }
 
         .grid,
-        .steps,
-        .feature-grid {
+        .steps {
             grid-template-columns: 1fr;
         }
 
@@ -3741,17 +3289,6 @@ import type {
             gap: 0.5rem;
         }
 
-        .hero-stats {
-            gap: 0.4rem;
-        }
-
-        .stat-val {
-            font-size: 0.7rem;
-        }
-
-        .stat-lbl {
-            font-size: 0.56rem;
-        }
     }
 
     @media (prefers-reduced-motion: reduce) {

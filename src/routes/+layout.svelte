@@ -26,7 +26,7 @@
 	<meta property="og:image" content={ogImageUrl} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="svelte-tooltip-gca — tooltips for Svelte 5" />
+	<meta property="og:image:alt" content="svelte-tooltip-gca: tooltips for Svelte 5" />
 	<meta property="og:locale" content="en_US" />
 
 	<!-- Twitter -->
@@ -34,7 +34,7 @@
 	<meta name="twitter:title" content={title} />
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={ogImageUrl} />
-	<meta name="twitter:image:alt" content="svelte-tooltip-gca — tooltips for Svelte 5" />
+	<meta name="twitter:image:alt" content="svelte-tooltip-gca: tooltips for Svelte 5" />
 
 	{@html jsonLdBlocks}
 </svelte:head>

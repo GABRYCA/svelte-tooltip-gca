@@ -1,6 +1,6 @@
 # svelte-tooltip-gca
 
-> Modern, theme-aware tooltip action (use:tooltip) for Svelte 5: automatic light/dark themes, mobile touch support, top-layer Popover API rendering, native CSS anchor positioning with a JS fallback engine, and zero dependencies. Docs, quick start, API reference and live playground.
+> Theme-aware tooltip action for Svelte 5: auto light and dark themes, touch support, Popover API, native anchor positioning, zero dependencies.
 
 svelte-tooltip-gca is an npm package that adds tooltips to any Svelte 5 element through a single Svelte action. It requires Svelte `^5.0.0` as a peer dependency and works in SvelteKit, Vite and any Svelte 5 app.
 

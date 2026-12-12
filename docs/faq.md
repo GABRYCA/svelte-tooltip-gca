@@ -35,7 +35,7 @@ Tooltips render in the top layer through the native Popover API where supported,
 
 ## Does it use CSS anchor positioning?
 
-Yes. When the browser supports CSS anchor positioning (Baseline 2026: Chrome and Edge 125 and later, Firefox 145 and later, Safari 27 and later), the target and panel are tied together natively with `anchor-name` and `position-anchor`. The browser handles placement, viewport overflow fallbacks, and scroll tracking through `position-area` and `position-try-fallbacks`, with no JavaScript during scroll. Older browsers and degenerate ancestor layouts fall back to the built-in JS positioning engine. No configuration is required and the public API is unchanged.
+Yes, where supported (Baseline 2026: Chrome and Edge 125 and later, Firefox 145 and later, Safari 27 and later). The browser places the panel and tracks scroll natively through `position-area` and `position-try-fallbacks`. Older browsers use the built-in JS engine. No configuration is required.
 
 ## Does svelte-tooltip-gca have any dependencies?
 

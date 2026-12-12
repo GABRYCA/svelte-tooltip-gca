@@ -119,7 +119,7 @@ const license = pkg.license;
 
 const apiOptionsTable = `| Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| \`content\` | \`string\` | — | Tooltip text (required for object form) |
+| \`content\` | \`string\` | required | Tooltip text |
 | \`html\` | \`boolean\` | \`false\` | Render content as HTML (trusted only) |
 | \`placement\` | \`'top' \\| 'bottom' \\| 'left' \\| 'right'\` | \`'top'\` | Preferred side |
 | \`overflowBehavior\` | \`'shift' \\| 'flip'\` | \`'shift'\` | Viewport-overflow strategy |
@@ -137,7 +137,7 @@ const apiOptionsTable = `| Option | Type | Default | Description |
 | \`longPressDuration\` | \`number\` | \`400\` | Long-press ms |
 | \`touchHideDelay\` | \`number\` | \`3000\` | Auto-hide on touch (\`0\` = off) |
 | \`showOnFocus\` | \`boolean\` | \`true\` | Show on keyboard focus |
-| \`onShow\` / \`onHide\` | \`() => void\` | — | Lifecycle callbacks |`;
+| \`onShow\` / \`onHide\` | \`() => void\` | none | Lifecycle callbacks |`;
 
 const faqMarkdown = faqItems
 	.map(({ question, answer }) => `### ${question}\n\n${answer}`)
@@ -171,9 +171,9 @@ ${name} is an npm package that adds tooltips to any Svelte 5 element through a s
 
 // --- llms-full.txt (complete docs) ------------------------------------------
 
-const llmsFullTxt = `# ${name} — complete documentation
+const llmsFullTxt = `# ${name}: complete documentation
 
-> ${description}. ${license} licensed, no runtime dependencies, peer dependency \`svelte ^5.0.0\`.
+> ${description} ${license} licensed, no runtime dependencies, peer dependency \`svelte ^5.0.0\`.
 
 This file contains the full documentation for the \`${name}\` package (v${version}), covering installation, usage, options, theming, mobile behavior, accessibility and the FAQ in a single file without fetching multiple pages.
 
@@ -264,7 +264,7 @@ Pass \`theme: 'light'\` or \`theme: 'dark'\` in the options object.
 
 ### Custom theme
 
-Pass a partial \`TooltipTheme\` object — only override what you need:
+Pass a partial \`TooltipTheme\` object. Override only what you need:
 
 \`\`\`ts
 import type { TooltipTheme } from '${name}';
@@ -283,7 +283,7 @@ Theme fields: \`background\`, \`color\`, \`border\`, \`shadow\`, \`borderRadius\
 ## Mobile
 
 - \`touchBehavior: 'tap'\` (default): first tap shows, second or outside tap hides
-- \`touchBehavior: 'longpress'\`: press and hold to show (cancelled if the finger moves — e.g. to scroll)
+- \`touchBehavior: 'longpress'\`: press and hold to show (cancelled if the finger moves, for example to scroll)
 - Auto-hides after \`touchHideDelay\` (default 3s)
 
 ## Accessibility
@@ -329,7 +329,7 @@ ${faqMarkdown}
 
 ## License
 
-${license} — see the LICENSE file in the repository.
+${license}. See the LICENSE file in the repository.
 `;
 
 // --- Write ------------------------------------------------------------------
