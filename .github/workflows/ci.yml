@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Check and build with Node
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 25
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check Svelte and TypeScript
+        run: npm run check
+
+      - name: Regenerate the AI documentation
+        run: npm run generate:ai-docs
+
+      - name: Check the generated files are up to date
+        run: git diff --exit-code -- static/llms.txt static/llms-full.txt
+
+      - name: Build the demo and the package
+        run: npm run build
+        env:
+          BASE_PATH: /svelte-tooltip-gca
+
+  bun:
+    name: Bun compatibility check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check Svelte and TypeScript with Bun
+        run: bun run check
+
+      - name: Run the documentation generator with Bun
+        run: bun scripts/generate-ai-docs.mjs

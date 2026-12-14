@@ -16,6 +16,8 @@ For maintainers and contributors working in this repository. End users need [Get
 | `docs` | Markdown documentation, with `docs/docs.json` for Docs7. Shipped in the npm tarball through the `files` field. |
 | `context7.json` | Root Context7 config. Restricts parsing to `docs` (the root README stays included), and sets the project title, description, and usage rules. |
 | `.github/workflows/context7-refresh.yml` | Refreshes the Context7 library (`/gabryca/svelte-tooltip-gca`) when documentation files change on `master`. Runs only when the `CONTEXT7_API_KEY` secret is set. |
+| `.github/workflows/release.yml` | On pushes to `master` and manual dispatch, type-checks, verifies the generated documentation, builds the npm tarball artifact, deploys the Pages demo, and creates the version tag and GitHub release when they are missing. |
+| `.github/workflows/ci.yml` | On pull requests and manual dispatch, runs the Node type-check and full build plus a Bun compatibility check. |
 | `dist`, `build`, `.svelte-kit` | Build output. Gitignored. Never edit by hand. |
 
 ## Commands
@@ -32,7 +34,7 @@ There is no test suite and no test script. Verification means type checking, bui
 | `npm run prepack` | `svelte-kit sync`, `svelte-package`, and `publint --pack npm`. Publint validates the publishable package. |
 | `npm pack` | Inspect the tarball that would be published, including `dist` and `docs`. |
 
-Prefer npm. Continuous integration installs with `npm ci` from `package-lock.json` on Node 25. A Bun 1.4.5 install is also supported for local work, and `bun.lock` is kept in sync. Packaging is pinned to npm inside `prepack` (`publint --pack npm`) so available binaries on the machine cannot change what gets packed.
+Prefer npm. Continuous integration installs with `npm ci` from `package-lock.json` on Node 25. The pull request Bun job installs with `bun install --frozen-lockfile` on Bun 1.4.5, so keep `bun.lock` in sync with `package.json` whenever dependencies change. Packaging is pinned to npm inside `prepack` (`publint --pack npm`) so available binaries on the machine cannot change what gets packed.
 
 ## Toolchain constraints
 
@@ -50,7 +52,7 @@ Prefer npm. Continuous integration installs with `npm ci` from `package-lock.jso
 * CSS is injected once through `ensureStyles()` in `src/lib/styles.ts`. The panel DOM is imperative, not Svelte components.
 * Native CSS anchor positioning is a progressive enhancement over the JS engine in `src/lib/position.ts`. Native mode hands control back to JS when layout degenerates. Keep that handback intact when touching positioning code.
 * The published entry point is `src/lib/index.ts`. New runtime exports change the public API and require documentation plus changelog updates in the same change.
-* Keep `src/routes/seo.ts` `version` in sync with `package.json` whenever the version changes. The demo hero and the structured data read it, and the documentation generator uses `package.json` directly, so drift shows up as inconsistent numbers across surfaces.
+* The demo version needs no manual sync. `src/routes/seo.ts` reads `version` from `package.json`, and the documentation generator uses `package.json` directly.
 
 ## Documentation maintenance
 
@@ -78,10 +80,28 @@ The server prints a local address (typically `http://localhost:3000`). Check tha
 
 The refresh workflow keys off changes to `docs`, `README.md`, `context7.json`, `package.json`, `src/lib`, and the generated documentation files. Set the `CONTEXT7_API_KEY` repository secret from the Context7 dashboard to activate it. Without the secret the step is skipped and pushes stay green.
 
+## GitHub automation
+
+Three workflows live in `.github/workflows`.
+
+The release workflow (`.github/workflows/release.yml`) runs on every push to `master` and on manual dispatch, with `contents: read` by default so each job opts into only the scopes it needs:
+
+1. The meta job reads `version` from `package.json` and checks for the matching `v<version>` tag and GitHub release.
+2. The verify job installs with `npm ci` on Node 25, runs `npm run check`, regenerates the AI documentation, and fails when the committed `static/llms.txt` or `static/llms-full.txt` files are out of date.
+3. The package job runs `prepack` and packs the publishable tarball with `npm pack --ignore-scripts`, then uploads `svelte-tooltip-gca-<version>.tgz` as a workflow artifact kept for 14 days.
+4. The pages job builds the static demo with `npm run build`, uploads the Pages artifact and a downloadable `svelte-tooltip-gca-static-demo` artifact, then deploys GitHub Pages.
+5. The release job runs only when the tag or the release is missing. It creates an annotated tag on the pushed commit, downloads the tarball artifact, and publishes a GitHub release with generated notes.
+
+A version bump is the release switch. Bump `version` in `package.json` and update `CHANGELOG.md` in the same pull request, merge to `master`, and the tag and release are created automatically. A push without a version bump still deploys the demo and refreshes the artifacts, but it does not create a duplicate tag or release. When no tag or release exists yet for the current version, the first push after this setup creates it. The workflow does not publish to npm, so publishing stays a manual `npm publish` step from the release checklist.
+
+To enable Pages deployment, open repository Settings, then Pages, and set the source to GitHub Actions. Optionally set the repository variable `BASE_PATH` for a custom domain or user site. When it is empty the workflow uses the `base_path` output from `actions/configure-pages`. Confirm the repository allows the workflow token to write contents. Only the release job requests `contents: write`, for the tag push and the GitHub release.
+
+The pull request workflow (`.github/workflows/ci.yml`) runs on pull requests and manual dispatch. The Node job type-checks, verifies the generated documentation, and runs the full build with `BASE_PATH` set to `/svelte-tooltip-gca`. The Bun job installs with the frozen lockfile on Bun 1.4.5, type-checks, and runs the documentation generator directly with Bun. There is no test suite, so these builds are the verification.
+
 ## Release checklist
 
 1. Update `CHANGELOG.md`. Move finished work out of `Unreleased` under the new version heading with the release date. Follow Keep a Changelog format.
-2. Bump `version` in `package.json` and `src/routes/seo.ts` to the same value.
+2. Bump `version` in `package.json`. The demo version in `src/routes/seo.ts` is read from `package.json`, so it follows automatically. Merging the bump to `master` makes the release workflow create the matching `v<version>` tag and GitHub release.
 3. Update `README.md` release notes and any changed tables.
 4. Run `npm run generate:ai-docs` and confirm the diff only contains intended changes.
 5. Run `npm run check`. It must pass with zero errors.
@@ -90,4 +110,4 @@ The refresh workflow keys off changes to `docs`, `README.md`, `context7.json`, `
 8. Run `npm outdated` and confirm every remaining entry is intentional. A TypeScript entry held back by the peer ranges above is expected. Document intentional holds in the changelog.
 9. Try the demo locally (`npm run dev`) across hover, focus, tap emulation, and custom themes.
 10. Confirm `context7.json` still describes the library accurately, and that `docs/docs.json` navigation matches the files in `docs`. Optionally preview with `npx @upstash/docs7 dev docs`.
-11. Publish with `npm publish` when ready. Pushing to `master` deploys the demo to GitHub Pages through `.github/workflows/deploy-pages.yml`, rebuilds the Docs7 site when one is connected, and triggers the Context7 refresh workflow.
+11. Publish with `npm publish` when ready. Pushing to `master` runs `.github/workflows/release.yml`, which deploys the demo to GitHub Pages, uploads the tarball and demo artifacts, and creates the version tag and GitHub release when they are missing, rebuilds the Docs7 site when one is connected, and triggers the Context7 refresh workflow when documentation files changed. The workflow does not publish to npm.

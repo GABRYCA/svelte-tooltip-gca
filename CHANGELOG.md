@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A release workflow (`.github/workflows/release.yml`) now runs on every push to `master`. It type-checks, verifies the generated AI documentation files are up to date, builds and uploads the publishable npm tarball as a workflow artifact, and deploys the static demo to GitHub Pages with a downloadable demo artifact. When the `v<version>` tag or GitHub release for the version in `package.json` is missing, it creates an annotated tag and publishes a GitHub release with generated notes and the tarball attached, so a version bump merged to `master` is the release switch. The workflow does not publish to npm. Workflow artifacts are kept for 14 days.
+- A pull request workflow (`.github/workflows/ci.yml`) now runs on pull requests and manual dispatch. The Node 25 job type-checks, verifies the generated documentation, and runs the full demo and package build. The Bun 1.4.5 job installs from the frozen lockfile, type-checks, and runs the documentation generator.
+
 ### Changed
 
+- Replaced the Pages only deploy workflow (`.github/workflows/deploy-pages.yml`) with the release workflow above, which covers the same Pages deployment and uses current major versions of the official GitHub Actions.
 - Shortened the demo page copy throughout: hero, playground labels, example cards, API defaults, behavior notes, and FAQ answers are now one or two short sentences.
 - Removed the highlights section, hero stats strip, and eyebrow label from the demo, replaced emoji icons and the text glyph logo with a plain inline SVG mark, and dropped the traffic-light decorations from code headers.
 - Flattened the demo styling: solid header instead of a blurred one, smaller radii, subtler shadows, no hover lift transforms, no one-sided accent bars on headings and panels, and tighter hero and section spacing. No gradients were added.
@@ -16,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Regenerated `bun.lock` after the removal of `@sveltejs/adapter-auto`, so `bun install --frozen-lockfile` works again.
 - Synced the version stated in `docs/index.md` with `package.json` (1.1.2). It still said 1.1.1.
 
 ## [1.1.2] - 2026-12-12

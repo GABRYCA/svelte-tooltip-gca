@@ -236,6 +236,18 @@ npm publish       # publish to npm
 
 Library source lives in `src/lib`. The showcase app lives in `src/routes`.
 
+### GitHub automation
+
+Pushes to `master` run `.github/workflows/release.yml`. It type-checks the project, verifies that the generated AI documentation files are up to date, builds the package tarball as a workflow artifact, and deploys the static demo to GitHub Pages. It also uploads a downloadable copy of the demo. Workflow artifacts are kept for 14 days.
+
+A version bump is the release switch. Update `version` in `package.json` and note the change in `CHANGELOG.md` in the same pull request, then merge to `master`. The workflow reads the version, and when the matching `v<version>` tag or GitHub release is missing, it creates an annotated tag on the pushed commit and publishes a GitHub release with generated notes and the packed tarball attached. A push without a version bump still deploys the demo and refreshes the artifacts, but it does not create a duplicate tag or release. When no tag or release exists yet for the current version, the first push after this setup creates it.
+
+The workflow does not publish to npm. Publish manually with `npm publish` when ready, as shown above.
+
+Pull requests run `.github/workflows/ci.yml`: a Node 25 job type-checks, verifies the generated documentation, and runs the full build, and a Bun 1.4.5 job installs with the frozen lockfile, type-checks, and runs the documentation generator.
+
+To enable Pages deployment, open repository Settings, then Pages, and set the source to GitHub Actions. Optionally set the repository variable `BASE_PATH` for a custom domain or user site. When it is empty the workflow uses the base path reported by `actions/configure-pages`. Confirm the repository allows the workflow token to write contents. Only the release job requests `contents: write`, for the tag push and the GitHub release.
+
 ---
 
 ## Release Notes
