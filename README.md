@@ -252,6 +252,12 @@ To enable Pages deployment, open repository Settings, then Pages, and set the so
 
 ## Release Notes
 
+### Unreleased
+
+#### Changed
+
+- Updated dev dependencies (`@sveltejs/kit` 3.5.3, `svelte` 5.61.1, `svelte-check` 4.8.1, `vite` 8.4.4). TypeScript stays on the stable `^6.0.3` release while TypeScript 7.1 is available only as release candidates and `@sveltejs/package` still requires TypeScript 6.
+
 ### [1.1.2] - 2026-12-12
 
 #### Fixed

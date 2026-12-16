@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated dev dependencies to `@sveltejs/kit` 3.5.3, `svelte` 5.61.1, `svelte-check` 4.8.1, and `vite` 8.4.4 (both lockfiles regenerated). TypeScript stays on the stable `^6.0.3` release. SvelteKit 3.5 supports TypeScript 7.1 and later plus `tsrs` for route type generation and `tsconfig.json` validation, but TypeScript 7.1 is published only as release candidates so far (the latest stable TypeScript is 7.0.2, below the 7.1 minimum), and `@sveltejs/package` 3.0.3 still declares peer `typescript` `^6.0.0` because the TypeScript 7 package no longer ships the full compiler API that declaration emit needs. Moving TypeScript is rechecked when a stable 7.1 release and a compatible `@sveltejs/package` are available.
 - Replaced the Pages only deploy workflow (`.github/workflows/deploy-pages.yml`) with the release workflow above, which covers the same Pages deployment and uses current major versions of the official GitHub Actions.
 - Shortened the demo page copy throughout: hero, playground labels, example cards, API defaults, behavior notes, and FAQ answers are now one or two short sentences.
 - Removed the highlights section, hero stats strip, and eyebrow label from the demo, replaced emoji icons and the text glyph logo with a plain inline SVG mark, and dropped the traffic-light decorations from code headers.
