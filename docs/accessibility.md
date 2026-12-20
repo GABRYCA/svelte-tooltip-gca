@@ -1,9 +1,9 @@
 ﻿---
 title: Accessibility
-description: ARIA wiring provided by the tooltip action, plus what authors must still provide for names, focus, content, and contrast.
+description: ARIA wiring provided by the tooltip attachment, plus what authors must still provide for names, focus, content, and contrast.
 ---
 
-The action wires the tooltip into the accessibility tree and supports keyboard users. It cannot decide what belongs in the tooltip, so this page separates what the library does from what you, the author, still provide.
+The attachment wires the tooltip into the accessibility tree and supports keyboard users. It cannot decide what belongs in the tooltip, so this page separates what the library does from what you, the author, still provide.
 
 ## What the library does
 
@@ -20,7 +20,7 @@ The action wires the tooltip into the accessibility tree and supports keyboard u
 * An accessible name for icon only controls. A tooltip is a supplement, not a label. Give the button `aria-label` and let the tooltip add detail.
 
 ```svelte
-<button aria-label="Delete draft" use:tooltip={'Delete draft permanently'}>
+<button aria-label="Delete draft" {@attach tooltip('Delete draft permanently')}>
 	<svg aria-hidden="true"><!-- icon glyph --></svg>
 </button>
 ```
@@ -28,7 +28,7 @@ The action wires the tooltip into the accessibility tree and supports keyboard u
 * A focusable target when the tooltip content matters to keyboard users. Links, buttons, and inputs are focusable by nature. A plain `div` or `span` is not, so add `tabindex="0"` when a non interactive element must receive focus, as in this text example.
 
 ```svelte
-<span tabindex="0" use:tooltip={'Billing runs on the first of the month'}>Billing date</span>
+<span tabindex="0" {@attach tooltip('Billing runs on the first of the month')}>Billing date</span>
 ```
 
 * Short, supplementary text. Tooltips are poor carriers for essential instructions, error recovery steps, or legal wording. Put essential content in visible page text.

@@ -10,8 +10,8 @@ description: placement, offset, and overflowBehavior shift and flip strategies, 
 `offset` is the gap in pixels between the target and the panel. The default is `8`. Non-finite values are treated as `8`, so a bad numeric binding cannot produce invalid positions.
 
 ```svelte
-<button use:tooltip={{ content: 'Eight pixels away', offset: 8 }}>Default gap</button>
-<button use:tooltip={{ content: 'Tight to the target', offset: 2 }}>Tight gap</button>
+<button {@attach tooltip({ content: 'Eight pixels away', offset: 8 })}>Default gap</button>
+<button {@attach tooltip({ content: 'Tight to the target', offset: 2 })}>Tight gap</button>
 ```
 
 ## Overflow behaviour: `shift`
@@ -43,21 +43,21 @@ Choose `'flip'` only for edge cases where staying on the preferred side looks wr
 
 ```svelte
 <button
-	use:tooltip={{
+	{@attach tooltip({
 		content: 'Stays on top and slides sideways',
 		placement: 'top',
 		overflowBehavior: 'shift'
-	}}
+	})}
 >
 	Shift (default)
 </button>
 
 <button
-	use:tooltip={{
+	{@attach tooltip({
 		content: 'Moves to another side when space runs out',
 		placement: 'top',
 		overflowBehavior: 'flip'
-	}}
+	})}
 >
 	Flip (legacy)
 </button>

@@ -12,7 +12,7 @@ Copy ready patterns. Every snippet assumes Svelte 5. Options are explained in th
 	import { tooltip } from 'svelte-tooltip-gca';
 </script>
 
-<button aria-label="Delete draft" use:tooltip={'Delete draft permanently'}>
+<button aria-label="Delete draft" {@attach tooltip('Delete draft permanently')}>
 	<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
 		<path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" />
 	</svg>
@@ -31,25 +31,25 @@ Copy ready patterns. Every snippet assumes Svelte 5. Options are explained in th
 	<input
 		type="password"
 		autocomplete="off"
-		use:tooltip={{
+		{@attach tooltip({
 			content: 'Stored encrypted. Regenerating invalidates the previous key.',
 			placement: 'bottom',
 			maxWidth: 280
-		}}
+		})}
 	/>
 </label>
 ```
 
 ## Tooltip on a disabled control
 
-Disabled buttons do not receive pointer events in most browsers, so the tooltip never triggers on the button itself. Put the action on a wrapper element instead. Keyboard focus will not reach the control while it is disabled, which matches the disabled state.
+Disabled buttons do not receive pointer events in most browsers, so the tooltip never triggers on the button itself. Put the attachment on a wrapper element instead. Keyboard focus will not reach the control while it is disabled, which matches the disabled state.
 
 ```svelte
 <script>
 	import { tooltip } from 'svelte-tooltip-gca';
 </script>
 
-<span use:tooltip={'This action is unavailable for archived items'}>
+<span {@attach tooltip('This action is unavailable for archived items')}>
 	<button disabled>Archive removed</button>
 </span>
 ```
@@ -65,11 +65,11 @@ Disabled buttons do not receive pointer events in most browsers, so the tooltip 
 </script>
 
 <button
-	use:tooltip={{
+	{@attach tooltip(() => ({
 		content: busy ? 'Saving...' : saved ? 'Saved just now' : 'Save changes',
 		disabled: busy,
 		theme: saved ? 'dark' : 'auto'
-	}}
+	}))}
 	onclick={() => {
 		busy = true;
 		setTimeout(() => {
@@ -82,27 +82,27 @@ Disabled buttons do not receive pointer events in most browsers, so the tooltip 
 </button>
 ```
 
-Setting `disabled` to `true` or `content` to an empty string hides a visible tooltip at once.
+Setting `disabled` to `true` or `content` to an empty string hides a visible tooltip at once. The getter form is what makes these reactive updates apply in place. With a plain value form, a change to `busy` or `saved` would recreate the attachment instead.
 
 ## Instant and quiet variants
 
 ```svelte
-<button use:tooltip={{ content: 'No fade, no wait', animation: false, delay: 0, arrow: false }}>
+<button {@attach tooltip({ content: 'No fade, no wait', animation: false, delay: 0, arrow: false })}>
 	Instant, arrowless
 </button>
 
-<button use:tooltip={{ content: 'Slow fade', animationDuration: 400 }}>Slow fade</button>
+<button {@attach tooltip({ content: 'Slow fade', animationDuration: 400 })}>Slow fade</button>
 ```
 
 ## Trusted markup with `html: true`
 
 ```svelte
 <button
-	use:tooltip={{
+	{@attach tooltip({
 		content: '<strong>Shortcut:</strong> press <code>Ctrl+S</code> to save.',
 		html: true,
 		maxWidth: 240
-	}}
+	})}
 >
 	Shortcuts
 </button>
@@ -134,8 +134,8 @@ Warning: with `html: true` the string is assigned as markup. Never pass untruste
 	};
 </script>
 
-<button use:tooltip={{ content: 'Brand styled tip', theme: brand }}>Brand</button>
-<button use:tooltip={{ content: 'All good', theme: success, arrow: false }}>Success pill</button>
+<button {@attach tooltip({ content: 'Brand styled tip', theme: brand })}>Brand</button>
+<button {@attach tooltip({ content: 'All good', theme: success, arrow: false })}>Success pill</button>
 ```
 
 More theme fields and defaults live in [Theming](theming.md).
@@ -144,12 +144,12 @@ More theme fields and defaults live in [Theming](theming.md).
 
 ```svelte
 <button
-	use:tooltip={{
+	{@attach tooltip({
 		content: 'Hold to reveal the serial number',
 		touchBehavior: 'longpress',
 		longPressDuration: 500,
 		touchHideDelay: 5000
-	}}
+	})}
 >
 	Serial number
 </button>
@@ -166,7 +166,7 @@ More theme fields and defaults live in [Theming](theming.md).
 	}
 </script>
 
-<button use:tooltip={{ content: 'Hint shown', onShow: trackTipShow }}>Help</button>
+<button {@attach tooltip({ content: 'Hint shown', onShow: trackTipShow })}>Help</button>
 ```
 
 Keep callbacks cheap. They run on the interaction path.
@@ -191,7 +191,7 @@ A thin Svelte 5 component that forwards tooltip options and renders its children
 	let { content, label, children, ...rest }: Props = $props();
 </script>
 
-<button aria-label={label} use:tooltip={{ content, ...rest }}>
+<button aria-label={label} {@attach tooltip(() => ({ content, ...rest }))}>
 	{@render children()}
 </button>
 ```
@@ -214,10 +214,10 @@ Usage:
 
 ```svelte
 <button
-	use:tooltip={{
+	{@attach tooltip({
 		content: 'Near the left edge. The panel shifts and the arrow still aims at the button.',
 		placement: 'bottom'
-	}}
+	})}
 >
 	Left edge
 </button>

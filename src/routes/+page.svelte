@@ -127,7 +127,7 @@
         `</` +
         `script>\n\n` +
         `<button\n` +
-        `  use:tooltip={{\n` +
+        `  {@attach tooltip({\n` +
         // JSON.stringify produces a valid, safely escaped JS string literal
         // for any content (backslashes, quotes, newlines included).
         `    content: ${JSON.stringify(pgContent)},\n` +
@@ -137,7 +137,7 @@
         `    offset: ${pgOffset},\n` +
         `    arrow: ${pgArrow},\n` +
         `    theme: ${JSON.stringify(currentPlaygroundTheme, null, 6)}\n` +
-        `  }}\n` +
+        `  })}\n` +
         `>\n` +
         `  Hover Me\n` +
         `</button>`
@@ -146,22 +146,22 @@
 
     const codeImport = "import { tooltip } from 'svelte-tooltip-gca';";
 
-    const codeUse = `<button use:tooltip={'Hello world'}>\n  Hover me\n</button>`;
+    const codeUse = `<button {@attach tooltip('Hello world')}>\n  Hover me\n</button>`;
 
     const codeMinimal =
         `<script>\n` +
         `  import { tooltip } from 'svelte-tooltip-gca';\n` +
         `</` +
         `script>\n\n` +
-        `<button use:tooltip={'Saved to drafts'}>\n` +
+        `<button {@attach tooltip('Saved to drafts')}>\n` +
         `  Save\n` +
         `</button>\n\n` +
         `<button\n` +
-        `  use:tooltip={{\n` +
+        `  {@attach tooltip({\n` +
         `    content: 'Delete permanently',\n` +
         `    placement: 'right',\n` +
         `    delay: 200\n` +
-        `  }}\n` +
+        `  })}\n` +
         `>\n` +
         `  Delete\n` +
         `</button>`;
@@ -178,10 +178,10 @@ const myTheme: TooltipTheme = {
   fontSize: '13px'
 };
 
-// <button use:tooltip={{ content: 'Svelte orange', theme: myTheme }}>…</button>`;
+// <button {@attach tooltip({ content: 'Svelte orange', theme: myTheme })}>…</button>`;
 
     const codeExports = `import {
-  tooltip,          // Svelte action
+  tooltip,          // Svelte attachment
   lightTheme,       // default light theme object
   darkTheme,        // default dark theme object
   detectDarkMode,   // () => boolean
@@ -360,26 +360,26 @@ import type {
             </nav>
             <div class="theme-toggle" role="group" aria-label="Page theme">
                 <button
-                        class:active={pageTheme === "auto"}
+                        class={{ active: pageTheme === "auto" }}
                         aria-pressed={pageTheme === "auto"}
                         onclick={() => (pageTheme = "auto")}
-                        use:tooltip={"Follow system preference"}
+                        {@attach tooltip("Follow system preference")}
                 >
                     Auto
                 </button>
                 <button
-                        class:active={pageTheme === "light"}
+                        class={{ active: pageTheme === "light" }}
                         aria-pressed={pageTheme === "light"}
                         onclick={() => (pageTheme = "light")}
-                        use:tooltip={"Force light theme"}
+                        {@attach tooltip("Force light theme")}
                 >
                     Light
                 </button>
                 <button
-                        class:active={pageTheme === "dark"}
+                        class={{ active: pageTheme === "dark" }}
                         aria-pressed={pageTheme === "dark"}
                         onclick={() => (pageTheme = "dark")}
-                        use:tooltip={"Force dark theme"}
+                        {@attach tooltip("Force dark theme")}
                 >
                     Dark
                 </button>
@@ -396,7 +396,7 @@ import type {
                         <span class="svelte-text">in the flow.</span>
                     </h1>
                     <p class="lede">
-                        A dependency-free <code>use:tooltip</code> action for Svelte 5, with auto
+                        A dependency-free <code>tooltip</code> attachment for Svelte 5, with auto
                         themes, touch and keyboard support, and viewport-aware placement.
                     </p>
 
@@ -407,7 +407,7 @@ import type {
                             <button
                                     class="copy-pill-btn"
                                     onclick={() => copyToClipboard(codeInstall, 'hero-install')}
-                                    use:tooltip={"Copy install command"}
+                                    {@attach tooltip("Copy install command")}
                             >
                                 {#if copiedId === 'hero-install'}
                                     {@render copyCheck()}
@@ -423,11 +423,11 @@ import type {
                         <a class="btn primary" href="#playground">Try the playground</a>
                         <button
                                 class="btn ghost"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Rendered in the top layer, so it never clips.",
                                 placement: "bottom",
-                            }}
+                            })}
                         >
                             Hover preview
                         </button>
@@ -444,10 +444,10 @@ import type {
                         <span class="stage-label">Hover, focus, or tap a target</span>
                         <button
                                 class="visual-target"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Placed with the native top layer",
                                 placement: "top",
-                            }}
+                            })}
                         >
                             <span class="target-dot" aria-hidden="true"></span>
                             Try the tooltip
@@ -456,41 +456,41 @@ import type {
                     <div class="hero-demo">
                         <button
                                 class="chip"
-                                use:tooltip={{
+                                {@attach tooltip({
                         content: "Right placement",
                         placement: "right",
-                    }}>Right
+                    })}>Right
                         </button>
                         <button
                                 class="chip"
-                                use:tooltip={{
+                                {@attach tooltip({
                         content: "Left placement",
                         placement: "left",
-                    }}>Left
+                    })}>Left
                         </button>
                         <button
                                 class="chip"
-                                use:tooltip={{
+                                {@attach tooltip({
                         content: "Top placement (default)",
                         placement: "top",
-                    }}>Top
+                    })}>Top
                         </button
                         >
                         <button
                                 class="chip"
-                                use:tooltip={{
+                                {@attach tooltip({
                         content: "Bottom placement",
                         placement: "bottom",
-                    }}>Bottom
+                    })}>Bottom
                         </button
                         >
                         <button
                                 class="chip accent"
-                                use:tooltip={{
+                                {@attach tooltip({
                         content: "Svelte orange theme",
                         theme: brandTheme,
                         placement: "top",
-                    }}
+                    })}
                         >
                             Custom theme
                         </button>
@@ -572,7 +572,7 @@ import type {
 
                     <div class="pg-preview-area">
                         <div class="pg-stage">
-                            <button class="pg-target-btn" use:tooltip={playgroundOptions}>
+                            <button class="pg-target-btn" {@attach tooltip(() => playgroundOptions)}>
                                 Hover or tap
                             </button>
                         </div>
@@ -621,7 +621,7 @@ import type {
                         <pre class="code"><code>{@html htmlInstall}</code></pre>
                     </div>
                     <p class="hint">
-                        Needs <code>svelte</code> ^5.0.0.
+                        Needs <code>svelte</code> ^5.0.0. Attachment syntax needs ^5.29.0.
                     </p>
                 </article>
 
@@ -695,14 +695,14 @@ import type {
                     <div class="demo-row">
                         <button
                                 class="btn secondary"
-                                use:tooltip={"Hello from svelte-tooltip-gca!"}
+                                {@attach tooltip("Hello from svelte-tooltip-gca!")}
                         >
                             Hover me
                         </button>
                         <button
                                 type="button"
                                 class="linkish"
-                                use:tooltip={"Works on buttons, spans, inputs and icons."}
+                                {@attach tooltip("Works on buttons, spans, inputs and icons.")}
                         >
                             or this text
                         </button>
@@ -715,29 +715,29 @@ import type {
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{ content: "Top", placement: "top" }}
+                                {@attach tooltip({ content: "Top", placement: "top" })}
                         >Top
                         </button
                         >
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Bottom",
                                 placement: "bottom",
-                            }}
+                            })}
                         >Bottom
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Right",
                                 placement: "right",
-                            }}
+                            })}
                         >Right
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{ content: "Left", placement: "left" }}
+                                {@attach tooltip({ content: "Left", placement: "left" })}
                         >Left
                         </button
                         >
@@ -750,22 +750,22 @@ import type {
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Shifted to fit. The arrow still points at the button.",
                                 placement: "top",
-                            }}
+                            })}
                         >
                             Shift (default)
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "I flip to the opposite side when space runs out.",
                                 placement: "top",
                                 overflowBehavior: "flip",
-                            }}
+                            })}
                         >
                             Flip (legacy)
                         </button>
@@ -773,22 +773,22 @@ import type {
                     <div class="edge-demo">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Shifted right. Arrow aims left.",
                                 placement: "bottom",
-                            }}
+                            })}
                         >
                             Left edge
                         </button>
                         <span class="edge-spacer"></span>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Shifted left. Arrow aims right.",
                                 placement: "bottom",
-                            }}
+                            })}
                         >
                             Right edge
                         </button>
@@ -801,29 +801,29 @@ import type {
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Appears after 500ms",
                                 delay: 500,
-                            }}
+                            })}
                         >
                             Slow show
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "No animation",
                                 animation: false,
                                 delay: 0,
-                            }}
+                            })}
                         >
                             Instant
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Longer fade (400ms)",
                                 animationDuration: 400,
-                            }}
+                            })}
                         >
                             Slow fade
                         </button>
@@ -836,23 +836,23 @@ import type {
                     <div class="demo-row">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "<strong>Pro tip:</strong> use <code>html: true</code> carefully.",
                                 html: true,
                                 maxWidth: 280,
-                            }}
+                            })}
                         >
                             HTML content
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Longer text wraps within maxWidth.",
                                 maxWidth: 220,
                                 placement: "bottom",
-                            }}
+                            })}
                         >
                             Multi-line
                         </button>
@@ -865,28 +865,28 @@ import type {
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Dark panel, themed for light pages",
                                 theme: "light",
-                            }}
+                            })}
                         >
                             Force light
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Light panel, themed for dark pages",
                                 theme: "dark",
-                            }}
+                            })}
                         >
                             Force dark
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Follows page / system",
                                 theme: "auto",
-                            }}
+                            })}
                         >
                             Auto
                         </button>
@@ -899,29 +899,29 @@ import type {
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Solid ocean blue",
                                 theme: brandTheme,
-                            }}
+                            })}
                         >
                             Brand
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "All good!",
                                 theme: successTheme,
                                 arrow: false,
-                            }}
+                            })}
                         >
                             Success pill
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Check this twice",
                                 theme: warningTheme,
-                            }}
+                            })}
                         >
                             Warning
                         </button>
@@ -934,22 +934,22 @@ import type {
                     <div class="demo-row wrap">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Tap again or outside to hide.",
                                 touchBehavior: "tap",
                                 touchHideDelay: 4000,
-                            }}
+                            })}
                         >
                             Tap mode
                         </button>
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content: "Press and hold on touch devices",
                                 touchBehavior: "longpress",
                                 longPressDuration: 400,
-                            }}
+                            })}
                         >
                             Long-press
                         </button>
@@ -962,11 +962,11 @@ import type {
                     <div class="clip-box">
                         <button
                                 class="btn secondary"
-                                use:tooltip={{
+                                {@attach tooltip({
                                 content:
                                     "Escapes overflow: hidden.",
                                 placement: "top",
-                            }}
+                            })}
                         >
                             Inside overflow:hidden
                         </button>

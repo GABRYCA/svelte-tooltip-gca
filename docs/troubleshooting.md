@@ -11,12 +11,12 @@ Find the symptom, then check the cause in the same row. Behaviour details behind
 | --- | --- |
 | Content | An empty `content` string shows nothing. In the object form, `content` is required. |
 | Disabled state | `disabled: true` suppresses the tooltip, including when bound to a state variable stuck at `true`. |
-| Import and attachment | The action must be imported and attached with `use:tooltip` on the element. A missing import or a typo silently does nothing. |
-| Server rendering | The action is a no-op until hydration. Preview the hydrated page, not prerendered HTML. |
+| Import and attachment | `tooltip` must be imported and attached to the element with `{@attach tooltip(...)}` (or the legacy `use:tooltip={...}` on Svelte versions before 5.29). A missing import or a typo silently does nothing. |
+| Server rendering | The attachment is a no-op until hydration. Preview the hydrated page, not prerendered HTML. |
 | Show delay | A large `delay` looks like absence on quick hovers. The default is `120` ms. |
 | Touch input | Touch never opens through hover. Tap the target, or set `touchBehavior: 'longpress'` and hold. |
 | Just after a touch | Mouse hover and synthetic focus are ignored for 700 ms after a touch, so a tap on a touchscreen laptop does not instantly reopen or refire the tooltip. |
-| Disabled control | A disabled button swallows pointer events in most browsers. Put the action on a wrapper instead. See [Examples](examples.md). |
+| Disabled control | A disabled button swallows pointer events in most browsers. Put the attachment on a wrapper instead. See [Examples](examples.md). |
 | Focus only target | A plain `div` or `span` can show on hover and tap, but keyboard focus opens it only when the element is focusable. Add `tabindex="0"` when needed. |
 
 ## The tooltip appears, then vanishes at once
@@ -42,7 +42,7 @@ That is the designed behaviour of `overflowBehavior: 'flip'`, where the arrow st
 
 Work through the detection order in [Theming](theming.md):
 
-1. `data-theme`, `data-color-scheme`, or `data-bs-theme` on `<html>` or `<body>` wins over everything else. Values are matched by substring, so `data-theme="brand-dark"` counts as dark and `data-theme="brand-light"` counts as light.
+1. `data-theme`, `data-color-scheme`, or `data-bs-theme` on `<html>` or `<body>` wins over everything else. Values are matched by whole token, so `data-theme="brand-dark"` counts as dark, while `data-theme="twilight"` decides nothing.
 2. Classes `dark` and `theme-dark` (or `light` and `theme-light`) on `<html>` or `<body>` come next.
 3. CSS `color-scheme` decides only when it names one scheme alone. `color-scheme: light dark` falls through to the media query, which surprises people. Set the attribute or a class when you need a definite answer.
 4. `prefers-color-scheme` is the last signal.
@@ -69,8 +69,22 @@ Native anchor positioning detects a degenerate layout (for example when an ances
 
 ## Long press opens the operating system menu next to the tooltip
 
-The action prevents the context menu while a long press is pending or a touch opened tooltip is visible. If a custom `touchBehavior` setup still shows the menu, report the browser and your options (touch behaviour and durations).
+The library prevents the context menu while a long press is pending or a touch opened tooltip is visible. If a custom `touchBehavior` setup still shows the menu, report the browser and your options (touch behaviour and durations).
+
+## My app warns that actions are deprecated
+
+Recent Svelte versions warn at every `use:` directive. The library function itself is not the problem: `tooltip` works as both a legacy action and an attachment factory. Migrate the call site to the attachment form, which needs Svelte 5.29 or newer in your app:
+
+```svelte
+<!-- before -->
+<button use:tooltip={'Saved!'}>Save</button>
+
+<!-- after -->
+<button {@attach tooltip('Saved!')}>Save</button>
+```
+
+For reactive params that should update a visible tooltip in place, use the getter form `{@attach tooltip(() => options)}`. See [Getting started](getting-started.md) and the [API reference](api-reference.md). Staying on the legacy form keeps working on every Svelte 5 version, warnings included, so there is no rush to migrate if your app cannot move to Svelte 5.29 yet.
 
 ## TypeScript or build errors in my app
 
-The package peer requirement is `svelte` `^5.0.0`. Consumers do not need a specific TypeScript version from this package. If your own toolchain complains, check your Svelte version first. Maintainers of this repository should read the TypeScript constraint in [Development](development.md) before changing dev dependencies here.
+The package peer requirement is `svelte` `^5.0.0`. Attachment syntax in your own components additionally needs Svelte `^5.29.0`, because the `{@attach ...}` tag did not exist before that release. Consumers do not need a specific TypeScript version from this package. If your own toolchain complains, check your Svelte version first. Maintainers of this repository should read the TypeScript constraint in [Development](development.md) before changing dev dependencies here.

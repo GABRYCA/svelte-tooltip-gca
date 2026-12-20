@@ -2,7 +2,7 @@
 	"$schema": "https://context7.com/schema/docs7.json",
 	"theme": "mint",
 	"name": "svelte-tooltip-gca",
-	"description": "Theme-aware tooltip action for Svelte 5 with automatic light and dark themes, touch and keyboard support, Popover API top layer rendering, and native CSS anchor positioning. Zero runtime dependencies.",
+	"description": "Theme-aware tooltip attachment for Svelte 5 with automatic light and dark themes, touch and keyboard support, Popover API top layer rendering, and native CSS anchor positioning. Zero runtime dependencies.",
 	"colors": {
 		"primary": "#ff3e00"
 	},
@@ -13,7 +13,7 @@
 	},
 	"markdown": {
 		"instructions": [
-			"Canonical usage: import { tooltip } from 'svelte-tooltip-gca' and attach use:tooltip to an element. A string sets plain text content. An options object requires content and may set placement, theme, delay, touchBehavior, and overflowBehavior.",
+			"Canonical usage: import { tooltip } from 'svelte-tooltip-gca' and attach it with {@attach tooltip(...)} to an element (needs Svelte 5.29 or newer in the consumer app; the legacy use:tooltip form also works on all Svelte 5 versions). A string sets plain text content. An options object requires content and may set placement, theme, delay, touchBehavior, and overflowBehavior. For reactive params that may change while a tooltip is open, pass a getter: {@attach tooltip(() => options)}.",
 			"placement is a preference, not a guarantee. The panel shifts sideways or flips to stay in the viewport. overflowBehavior shift is the default, flip is the legacy strategy.",
 			"html true renders raw markup and is only safe for fully trusted strings. The built-in theme names describe the page: lightTheme is a dark panel for light pages, darkTheme is a light panel for dark pages."
 		]
@@ -22,7 +22,7 @@
 		{
 			"title": "Copy Context7 prompt",
 			"description": "Paste into a coding tool to load this library from Context7.",
-			"copy": "Use library /gabryca/svelte-tooltip-gca on Context7 for svelte-tooltip-gca documentation. Prefer the use:tooltip action with an options object when placement, theme, or touch options are needed."
+			"copy": "Use library /gabryca/svelte-tooltip-gca on Context7 for svelte-tooltip-gca documentation. Prefer the {@attach tooltip(...)} attachment with an options object when placement, theme, or touch options are needed, and the getter form {@attach tooltip(() => options)} for reactive params."
 		},
 		{
 			"title": "Copy llms-full.txt link",

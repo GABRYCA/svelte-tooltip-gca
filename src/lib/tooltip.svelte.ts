@@ -1,4 +1,4 @@
-import type { Action } from 'svelte/action';
+import { untrack } from 'svelte';
 import { applyThemeVars, resolveTheme } from './themes.js';
 import {
 	aimArrow,
@@ -9,9 +9,16 @@ import {
 import { ensureStyles } from './styles.js';
 import type {
 	ResolvedTooltipOptions,
+	TooltipAttachment,
 	TooltipOptions,
-	TooltipParams
+	TooltipParams,
+	TooltipParamsSource
 } from './types.js';
+
+interface TooltipActionReturn {
+	update(newParams: TooltipParams | undefined): void;
+	destroy(): void;
+}
 
 /* ------------------------------------------------------------------ */
 /*  Defaults                                                           */
@@ -134,7 +141,7 @@ const ANCHOR_GAP_SLACK = 24;
 /*  Action                                                             */
 /* ------------------------------------------------------------------ */
 
-export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, params) => {
+function tooltipAction(node: HTMLElement, params: TooltipParams | undefined): TooltipActionReturn {
 	// SSR / non-DOM runtimes (Bun tests, prerender): no-op action, still reactive-safe.
 	if (typeof document === 'undefined' || typeof window === 'undefined') {
 		return {
@@ -966,6 +973,52 @@ export const tooltip: Action<HTMLElement, TooltipParams | undefined> = (node, pa
 			mediaQuery?.removeEventListener?.('change', onThemeChange);
 		}
 	};
-};
+}
+
+/** Distinguish a DOM node from params, a getter, or undefined. */
+function isTooltipTarget(value: unknown): value is HTMLElement {
+	if (value === null || typeof value !== 'object') return false;
+	const candidate = value as { nodeType?: unknown; addEventListener?: unknown };
+	if (candidate.nodeType !== 1) return false;
+	return typeof candidate.addEventListener === 'function';
+}
+
+/**
+ * Tooltip entry point with two forms.
+ * Attachment form (recommended on Svelte 5.29 and later): `tooltip(params)` or
+ * `tooltip(() => params)` returns an attachment. A getter keeps updates live
+ * without recreating the tooltip. Action form: `tooltip(node, params)` returns
+ * update and destroy handlers and is kept for backwards compatibility so
+ * existing `use:tooltip` code keeps working unchanged.
+ */
+export function tooltip(params?: TooltipParamsSource): TooltipAttachment;
+export function tooltip(node: HTMLElement, params?: TooltipParams | undefined): TooltipActionReturn;
+export function tooltip(
+	first?: TooltipParamsSource | HTMLElement,
+	second?: TooltipParams | undefined
+): TooltipAttachment | TooltipActionReturn {
+	if (isTooltipTarget(first)) {
+		return tooltipAction(first, second);
+	}
+	const source = first as TooltipParamsSource | undefined;
+	return (node: HTMLElement) => {
+		if (typeof source === 'function') {
+			const getParams = source;
+			const instance = tooltipAction(node, untrack(() => getParams()));
+			let firstRun = true;
+			$effect(() => {
+				const nextParams = getParams();
+				if (firstRun) {
+					firstRun = false;
+					return;
+				}
+				instance.update(nextParams);
+			});
+			return () => instance.destroy();
+		}
+		const instance = tooltipAction(node, source);
+		return () => instance.destroy();
+	};
+}
 
 export type { TooltipParams, TooltipOptions };

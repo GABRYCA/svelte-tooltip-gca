@@ -7,14 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
 ### Added
 
+- First-class Svelte attachment support. The exported `tooltip` function now also works as an attachment factory: `{@attach tooltip(params)}` on Svelte 5.29 and newer. Passing a getter, `{@attach tooltip(() => params)}`, applies reactive option changes in place through the same update path the legacy action used, so a visible tooltip still receives new content, theme, and position without being recreated. New exported types `TooltipAttachment` and `TooltipParamsSource` describe the factory input and return value. The `TooltipAttachment` type is defined in this package instead of being imported from `svelte/attachments`, so the published types also resolve against Svelte versions before 5.29.
 - A release workflow (`.github/workflows/release.yml`) now runs on every push to `master`. It type-checks, verifies the generated AI documentation files are up to date, builds and uploads the publishable npm tarball as a workflow artifact, and deploys the static demo to GitHub Pages with a downloadable demo artifact. When the `v<version>` tag or GitHub release for the version in `package.json` is missing, it creates an annotated tag and publishes a GitHub release with generated notes and the tarball attached, so a version bump merged to `master` is the release switch. The workflow does not publish to npm. Workflow artifacts are kept for 14 days.
 - A pull request workflow (`.github/workflows/ci.yml`) now runs on pull requests and manual dispatch. The Node 25 job type-checks, verifies the generated documentation, and runs the full demo and package build. The Bun 1.4.5 job installs from the frozen lockfile, type-checks, and runs the documentation generator.
 
 ### Changed
 
-- Updated dev dependencies to `@sveltejs/kit` 3.5.3, `svelte` 5.61.1, `svelte-check` 4.8.1, and `vite` 8.4.4 (both lockfiles regenerated). TypeScript stays on the stable `^6.0.3` release. SvelteKit 3.5 supports TypeScript 7.1 and later plus `tsrs` for route type generation and `tsconfig.json` validation, but TypeScript 7.1 is published only as release candidates so far (the latest stable TypeScript is 7.0.2, below the 7.1 minimum), and `@sveltejs/package` 3.0.3 still declares peer `typescript` `^6.0.0` because the TypeScript 7 package no longer ships the full compiler API that declaration emit needs. Moving TypeScript is rechecked when a stable 7.1 release and a compatible `@sveltejs/package` are available.
+- Migrated the demo site and the library's own usage from the deprecated `use:` action syntax to `{@attach tooltip(...)}`, and replaced the three `class:` directives in the demo theme toggle with a `class` object. `svelte-check` and the production build now complete with zero deprecation warnings. The legacy `use:tooltip={...}` form remains supported by the library itself for backwards compatibility on all Svelte 5 versions, so existing user code keeps working; attachment syntax in user code requires Svelte 5.29 or newer, and the peer dependency stays at `svelte` `^5.0.0`.
+- Updated dev dependencies to `@sveltejs/kit` 3.5.3, `svelte` 5.63.0, `svelte-check` 4.8.1, and `vite` 8.4.4 (both lockfiles regenerated). TypeScript stays on the stable `^6.0.3` release. SvelteKit 3.5 supports TypeScript 7.1 and later plus `tsrs` for route type generation and `tsconfig.json` validation, but TypeScript 7.1 is published only as release candidates so far (the latest stable TypeScript is 7.0.2, below the 7.1 minimum), and `@sveltejs/package` 3.0.3 still declares peer `typescript` `^6.0.0` because the TypeScript 7 package no longer ships the full compiler API that declaration emit needs. Moving TypeScript is rechecked when a stable 7.1 release and a compatible `@sveltejs/package` are available.
 - Replaced the Pages only deploy workflow (`.github/workflows/deploy-pages.yml`) with the release workflow above, which covers the same Pages deployment and uses current major versions of the official GitHub Actions.
 - Shortened the demo page copy throughout: hero, playground labels, example cards, API defaults, behavior notes, and FAQ answers are now one or two short sentences.
 - Removed the highlights section, hero stats strip, and eyebrow label from the demo, replaced emoji icons and the text glyph logo with a plain inline SVG mark, and dropped the traffic-light decorations from code headers.
@@ -24,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Regenerated `bun.lock` after the removal of `@sveltejs/adapter-auto`, so `bun install --frozen-lockfile` works again.
-- Synced the version stated in `docs/index.md` with `package.json` (1.1.2). It still said 1.1.1.
+- Synced the version stated in `docs/index.md` with `package.json`.
 
 ## [1.1.2] - 2026-12-12
 
@@ -140,6 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Prevented edge-case positioning from producing negative coordinates on very small viewports.
 
+[1.2.0]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.2.0
 [1.1.2]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.2
 [1.1.1]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.1
 [1.1.0]: https://github.com/GABRYCA/svelte-tooltip-gca/releases/tag/v1.1.0

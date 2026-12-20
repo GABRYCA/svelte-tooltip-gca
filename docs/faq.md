@@ -1,21 +1,25 @@
 ﻿---
 title: Frequently asked questions
-description: Short answers about installation, mobile support, theming, accessibility, clipping, anchor positioning, and dependencies.
+description: Short answers about installation, attachment and legacy action syntax, mobile support, theming, accessibility, clipping, anchor positioning, and dependencies.
 ---
 
 Short answers. The linked pages carry the detail.
 
 ## What is svelte-tooltip-gca?
 
-`svelte-tooltip-gca` is a modern, theme-aware tooltip library for Svelte 5. It ships as a single Svelte action (`use:tooltip`) with zero runtime dependencies, automatic light and dark themes, mobile touch support, and top-layer rendering through the native Popover API. See [Getting started](getting-started.md).
+`svelte-tooltip-gca` is a modern, theme-aware tooltip library for Svelte 5. It ships as a single attachment factory (`{@attach tooltip(...)}`), with the legacy `use:tooltip` action form kept for backwards compatibility. Zero runtime dependencies, automatic light and dark themes, mobile touch support, and top-layer rendering through the native Popover API are built in. See [Getting started](getting-started.md).
 
 ## How do I install svelte-tooltip-gca?
 
-Run `npm install svelte-tooltip-gca` (or `bun add svelte-tooltip-gca`). The package requires Svelte 5 (`^5.0.0`) as a peer dependency and works in SvelteKit, Vite, and any Svelte 5 app.
+Run `npm install svelte-tooltip-gca` (or `bun add svelte-tooltip-gca`). The package requires Svelte 5 (`^5.0.0`) as a peer dependency and works in SvelteKit, Vite, and any Svelte 5 app. The `{@attach ...}` syntax itself needs Svelte `^5.29.0` in your app. On older Svelte 5 versions use the legacy `use:tooltip={...}` form, which this package still supports.
 
 ## How do I add a tooltip to an element?
 
-Import the `tooltip` action and attach it with `use:tooltip`. Pass a string (`use:tooltip={'Hello'}`) for the simplest case, or an options object (`use:tooltip={{ content: 'Hello', placement: 'right', delay: 200 }}`) for full control. See [Examples](examples.md).
+Import `tooltip` and attach it with `{@attach tooltip(...)}`. Pass a string (`{@attach tooltip('Hello')}`) for the simplest case, or an options object (`{@attach tooltip({ content: 'Hello', placement: 'right', delay: 200 })}`) for full control. See [Examples](examples.md).
+
+## My Svelte version warns that actions are deprecated. What do I do?
+
+Migrate the call site to the attachment form shown above. The import, the params, and the behaviour stay the same, so it is a one-line syntax change per tooltip. For reactive params that should update a visible tooltip in place, pass a getter: `{@attach tooltip(() => options)}`. The legacy `use:tooltip` form keeps working on every Svelte 5 version if you cannot upgrade yet.
 
 ## Does it work on mobile and touch devices?
 
@@ -47,8 +51,8 @@ No. The panel has `pointer-events: none` and is display only text (or trusted ma
 
 ## Can I show different text depending on state?
 
-Yes. Bind reactive state in the options object. The action applies updates to a visible tooltip and repositions it. Empty content or `disabled: true` hides it. See [Getting started](getting-started.md).
+Yes. Pass reactive state through a getter, `{@attach tooltip(() => options)}`, and updates are applied to a visible tooltip in place. Empty content or `disabled: true` hides it. See [Getting started](getting-started.md).
 
 ## What happens during server rendering?
 
-Nothing, safely. Without `document` or `window` the action returns a no-op, so SvelteKit prerendering and Bun or Node imports never crash. Tooltips attach in the browser after hydration.
+Nothing, safely. Without `document` or `window` the attachment does nothing (and the legacy action returns a no-op), so SvelteKit prerendering and Bun or Node imports never crash. Tooltips attach in the browser after hydration.

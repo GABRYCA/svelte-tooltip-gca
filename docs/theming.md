@@ -3,7 +3,7 @@ title: Theming
 description: Automatic light and dark theme detection, forced light or dark panels, custom TooltipTheme objects, CSS variables, and the class option.
 ---
 
-Tooltips follow the page theme by default. You can force a light or dark panel, or pass a custom theme object with any subset of fields. The panel styles are injected once by the action, so there is no stylesheet to import and no build step to configure.
+Tooltips follow the page theme by default. You can force a light or dark panel, or pass a custom theme object with any subset of fields. The panel styles are injected once by the attachment, so there is no stylesheet to import and no build step to configure.
 
 ## Modes
 
@@ -17,9 +17,9 @@ Tooltips follow the page theme by default. You can force a light or dark panel, 
 The naming is deliberate and worth stating plainly. The theme name describes the page it suits, not the panel colour. A dark panel on a light page and a light panel on a dark page keep the tooltip readable against its surroundings. If you expect `theme: 'light'` to produce a white panel, set a custom theme instead.
 
 ```svelte
-<button use:tooltip={{ content: 'Panel for a light page', theme: 'light' }}>Light</button>
-<button use:tooltip={{ content: 'Panel for a dark page', theme: 'dark' }}>Dark</button>
-<button use:tooltip={{ content: 'Follows the page', theme: 'auto' }}>Auto</button>
+<button {@attach tooltip({ content: 'Panel for a light page', theme: 'light' })}>Light</button>
+<button {@attach tooltip({ content: 'Panel for a dark page', theme: 'dark' })}>Dark</button>
+<button {@attach tooltip({ content: 'Follows the page', theme: 'auto' })}>Auto</button>
 ```
 
 ## Automatic detection order
@@ -31,7 +31,7 @@ In `auto` mode, and for the base of a custom theme, detection checks these signa
 3. The CSS `color-scheme` value on the root element. It decides only when it names exactly one of `dark` or `light`. A value such as `light dark` falls through to the next signal.
 4. The `(prefers-color-scheme: dark)` media query.
 
-Signals are read when the tooltip is applied, and the action also watches for changes. Attribute changes on `<html>` and `<body>` (class, `data-theme`, `data-color-scheme`, `data-bs-theme`, style), plus media query changes, cause a visible tooltip to re-theme and reposition.
+Signals are read when the tooltip is applied, and the library also watches for changes. Attribute changes on `<html>` and `<body>` (class, `data-theme`, `data-color-scheme`, `data-bs-theme`, style), plus media query changes, cause a visible tooltip to re-theme and reposition.
 
 ## Custom theme
 
@@ -51,7 +51,7 @@ Pass a partial `TooltipTheme`. Only the fields you set override the base. Explic
 	} satisfies TooltipTheme;
 </script>
 
-<button use:tooltip={{ content: 'Brand tip', theme: brand }}>Custom</button>
+<button {@attach tooltip({ content: 'Brand tip', theme: brand })}>Custom</button>
 ```
 
 ### Theme fields and built-in defaults
@@ -79,7 +79,7 @@ Resolved theme values are written as CSS custom properties on the panel element:
 
 `--stt-bg`, `--stt-color`, `--stt-border`, `--stt-shadow`, `--stt-radius`, `--stt-font-size`, `--stt-font-family`, `--stt-font-weight`, `--stt-padding`, `--stt-max-width`, `--stt-arrow-size`, and `--stt-z-index`.
 
-The action also sets `--stt-duration` from `animationDuration`. In native anchor mode it sets `--stt-offset` from `offset`. Arrow aiming uses `--stt-arrow-x` and `--stt-arrow-y` when the arrow is off-centre.
+The library also sets `--stt-duration` from `animationDuration`. In native anchor mode it sets `--stt-offset` from `offset`. Arrow aiming uses `--stt-arrow-x` and `--stt-arrow-y` when the arrow is off-centre.
 
 ## Styling with the `class` option
 
@@ -93,7 +93,7 @@ The `class` option adds classes to the panel. Use it for one-off overrides that 
 	}
 </style>
 
-<p use:tooltip={{ content: 'Longer explanatory text.', class: 'prose-tip' }}>
+<p {@attach tooltip({ content: 'Longer explanatory text.', class: 'prose-tip' })}>
 	Help text
 </p>
 ```

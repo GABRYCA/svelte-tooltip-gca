@@ -149,7 +149,7 @@ const llmsTxt = `# ${name}
 
 > ${description}
 
-${name} is an npm package that adds tooltips to any Svelte 5 element through a single Svelte action. It requires Svelte \`^5.0.0\` as a peer dependency and works in SvelteKit, Vite and any Svelte 5 app.
+${name} is an npm package that adds tooltips to any Svelte 5 element through a single attachment factory, \`{@attach tooltip(...)}\`. The legacy \`use:tooltip={...}\` action form also works on every Svelte 5 version. It requires Svelte \`^5.0.0\` as a peer dependency (attachment syntax in your app needs \`^5.29.0\`) and works in SvelteKit, Vite and any Svelte 5 app.
 
 ## Optional
 
@@ -179,11 +179,11 @@ This file contains the full documentation for the \`${name}\` package (v${versio
 
 ## What it is
 
-\`${name}\` is a tooltip library for Svelte 5 that ships as a single Svelte action. You attach it to any element with \`use:tooltip\`, passing either a string or an options object.
+\`${name}\` is a tooltip library for Svelte 5 that ships as a single attachment factory. You attach it to any element with \`{@attach tooltip(...)}\`, passing a string, an options object, or a getter that returns the current params. The legacy \`use:tooltip={...}\` action form keeps working on every Svelte 5 version for backwards compatibility.
 
 Key features:
 
-- Single Svelte 5 action (\`use:tooltip\`), no wrapper components required
+- Single Svelte 5 attachment factory (\`{@attach tooltip(...)}\`), no wrapper components required. Older call sites using \`use:tooltip\` keep working
 - Auto light and dark theme detection
 - Custom themes via a plain object
 - Desktop and mobile friendly (hover, focus, tap, long-press)
@@ -199,7 +199,7 @@ Key features:
 npm install ${name}
 \`\`\`
 
-Peer dependency: \`svelte\` ^5.0.0. The package has zero runtime dependencies.
+Peer dependency: \`svelte\` ^5.0.0. The package has zero runtime dependencies. The \`{@attach ...}\` syntax in your own components needs Svelte ^5.29.0. On older Svelte 5 versions, the legacy \`use:tooltip={...}\` form works with this package.
 
 ## Quick start
 
@@ -208,22 +208,26 @@ Peer dependency: \`svelte\` ^5.0.0. The package has zero runtime dependencies.
   import { tooltip } from '${name}';
 </script>
 
-<button use:tooltip={'Saved!'}>Save</button>
+<button {@attach tooltip('Saved!')}>Save</button>
 
 <button
-  use:tooltip={{
+  {@attach tooltip({
     content: 'Delete permanently',
     placement: 'right',
     delay: 200
-  }}
+  })}
 >
   Delete
 </button>
 \`\`\`
 
+For reactive params that may change while a tooltip is open, pass a getter so updates apply in place without recreating the tooltip: \`{@attach tooltip(() => ({ content: label, disabled: busy }))}\`. With a plain value form, reactive reads in the expression recreate the attachment when they change, following standard Svelte attachment semantics.
+
+Migrating existing code is a one-line syntax change per call site: \`use:tooltip={value}\` becomes \`{@attach tooltip(value)}\`, with the same import. The legacy form keeps working on every Svelte 5 version, but recent Svelte releases warn that \`use:\` actions are deprecated.
+
 ## Options
 
-\`use:tooltip\` accepts a **string** or an **options object**:
+\`tooltip(...)\` accepts a **string** or an **options object**:
 
 ${apiOptionsTable}
 
@@ -237,7 +241,7 @@ On browsers that support CSS anchor positioning (Baseline 2026: Chrome/Edge 125+
 
 ## Anchor positioning
 
-From version 1.1.0 the action uses the browser's native CSS anchor positioning whenever it is supported (Baseline 2026: Chrome/Edge 125+, Firefox 145+, Safari 27+). The target element gets an inline \`anchor-name\`, the panel gets the matching \`position-anchor\`, and the browser performs the positioning itself:
+From version 1.1.0 the library uses the browser's native CSS anchor positioning whenever it is supported (Baseline 2026: Chrome/Edge 125+, Firefox 145+, Safari 27+). The target element gets an inline \`anchor-name\`, the panel gets the matching \`position-anchor\`, and the browser performs the positioning itself:
 
 - \`position-area\` selects the side named by \`placement\`
 - \`position-try-fallbacks\` implements the \`overflowBehavior\` fallback order: for \`'shift'\` it tries the same side shifted to the inline-start and inline-end corner regions, then the opposite side; for \`'flip'\` it tries the opposite side first, then the perpendicular sides. If no option avoids overflow, the browser applies the last option anyway.
@@ -297,7 +301,7 @@ Theme fields: \`background\`, \`color\`, \`border\`, \`shadow\`, \`borderRadius\
 
 \`\`\`ts
 import {
-  tooltip,          // Svelte action
+  tooltip,          // Svelte attachment factory (legacy action form also works)
   lightTheme,       // default light theme object
   darkTheme,        // default dark theme object
   detectDarkMode,   // () => boolean

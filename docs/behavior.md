@@ -28,7 +28,7 @@ Pen pointers open the tooltip like a mouse. True touch pointers never open it th
 
 Focus uses `focusin` and `focusout` on the target element. Consequences:
 
-* A button, link, or input wrapped with the action opens its tooltip when focused by keyboard.
+* A button, link, or input wrapped with the tooltip opens its tooltip when focused by keyboard.
 * A container target opens when any descendant receives focus, and stays open while focus moves between its descendants.
 * `showOnFocus: false` turns this path off while hover and touch keep working.
 
@@ -45,11 +45,11 @@ Two guard rails stop focus and touch from fighting each other. A synthetic focus
 `touchBehavior: 'longpress'` opens the tooltip after the finger stays down for `longPressDuration` milliseconds (default `400`). Movement cancels the pending open: once the touch point moves more than 10 pixels in total from its start, the timer is cancelled, so a scroll gesture does not summon a tooltip. Lifting the finger or a pointer cancellation before the threshold also cancels. While a long press is active or a touch opened tooltip is visible, the context menu is prevented, so the operating system text selection menu does not appear beside the tooltip.
 
 ```svelte
-<button use:tooltip={{ content: 'Tap to toggle', touchBehavior: 'tap', touchHideDelay: 4000 }}>
+<button {@attach tooltip({ content: 'Tap to toggle', touchBehavior: 'tap', touchHideDelay: 4000 })}>
 	Tap mode
 </button>
 
-<button use:tooltip={{ content: 'Press and hold', touchBehavior: 'longpress', longPressDuration: 400 }}>
+<button {@attach tooltip({ content: 'Press and hold', touchBehavior: 'longpress', longPressDuration: 400 })}>
 	Long press mode
 </button>
 ```

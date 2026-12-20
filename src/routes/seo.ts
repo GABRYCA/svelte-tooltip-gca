@@ -13,7 +13,7 @@ import pkg from '../../package.json' with { type: 'json' };
 export const version = pkg.version;
 
 export const description =
-	'Theme-aware tooltip action for Svelte 5: auto light and dark themes, touch support, Popover API, native anchor positioning, zero dependencies.';
+	'Theme-aware tooltip attachment for Svelte 5: auto light and dark themes, touch support, Popover API, native anchor positioning, zero dependencies.';
 
 export interface FaqItem {
 	question: string;
@@ -24,17 +24,17 @@ export const faqItems: FaqItem[] = [
 	{
 		question: 'What is svelte-tooltip-gca?',
 		answer:
-			'A tooltip library for Svelte 5 shipped as a single action, use:tooltip. Zero runtime dependencies, automatic light and dark themes, touch support, and top layer rendering through the Popover API are built in.'
+			'A tooltip library for Svelte 5 shipped as a single attachment factory, {@attach tooltip(...)}. The legacy use:tooltip action form also works for backwards compatibility. Zero runtime dependencies, automatic light and dark themes, touch support, and top layer rendering through the Popover API are built in.'
 	},
 	{
 		question: 'How do I install svelte-tooltip-gca?',
 		answer:
-			"Run npm install svelte-tooltip-gca. Svelte 5 (^5.0.0) is the only peer dependency. It works in SvelteKit, Vite, and any Svelte 5 app."
+			"Run npm install svelte-tooltip-gca. Svelte 5 (^5.0.0) is the only peer dependency. The {@attach ...} syntax needs Svelte ^5.29.0 in your app, and the legacy use:tooltip form works on older Svelte 5 versions. It works in SvelteKit, Vite, and any Svelte 5 app."
 	},
 	{
 		question: 'How do I add a tooltip to an element?',
 		answer:
-			"Import the tooltip action and attach it with use:tooltip. Pass a string (use:tooltip={'Hello'}) for plain text, or an options object for placement, theme, delay, and more."
+			"Import tooltip and attach it with {@attach tooltip(...)}. Pass a string ({@attach tooltip('Hello')}) for plain text, or an options object for placement, theme, delay, and more. For reactive params, pass a getter ({@attach tooltip(() => options)}) so a visible tooltip updates in place."
 	},
 	{
 		question: 'Does it work on mobile and touch devices?',
@@ -63,7 +63,8 @@ export const faqItems: FaqItem[] = [
 	},
 	{
 		question: 'Does svelte-tooltip-gca have any dependencies?',
-		answer: 'None at runtime. The only peer dependency is Svelte 5 (^5.0.0).'
+		answer:
+			'None at runtime. The only peer dependency is Svelte 5 (^5.0.0). Attachment syntax in your own components needs Svelte ^5.29.0 or newer.'
 	}
 ];
 

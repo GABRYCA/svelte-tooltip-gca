@@ -1,17 +1,32 @@
 ﻿---
 title: API reference
-description: Every use:tooltip option with types and defaults, plus all exported types and theme helper functions.
+description: Every tooltip option with types and defaults, plus all exported types and theme helper functions.
 ---
 
-The package entry point is `svelte-tooltip-gca`. It exports one action, four theme helpers, and a set of types. Everything in this file is public API. Internal modules such as the position engine and the style injector are not exported from the entry point and can change without notice.
+The package entry point is `svelte-tooltip-gca`. It exports one attachment factory, four theme helpers, and a set of types. Everything in this file is public API. Internal modules such as the position engine and the style injector are not exported from the entry point and can change without notice.
 
-## Action
+## Attachment (primary form) and legacy action form
 
 ```ts
 import { tooltip } from 'svelte-tooltip-gca';
 ```
 
-Attach it with `use:tooltip`. The parameter is `TooltipParams`, which is `string | TooltipOptions`. A string sets only `content`. An options object sets `content` plus any supported option below.
+The recommended form is the attachment factory. It needs Svelte 5.29 or newer in your application for the `{@attach ...}` syntax itself:
+
+```svelte
+<button {@attach tooltip('Saved!')}>Save</button>
+<button {@attach tooltip({ content: 'Delete', placement: 'right' })}>Delete</button>
+```
+
+The factory accepts `TooltipParamsSource`: a `TooltipParams` value, or a getter function returning the current params. `TooltipParams` is `string | TooltipOptions`. A string sets only `content`. An options object sets `content` plus any supported option below. Use the getter form, `{@attach tooltip(() => options)}`, when params are reactive and a visible tooltip should update in place. With a plain value form, reactive reads in the expression recreate the attachment when they change, following standard Svelte attachment semantics.
+
+The same exported function also keeps the legacy action form working on every Svelte 5 version, including versions before 5.29:
+
+```svelte
+<button use:tooltip={'Saved!'}>Save</button>
+```
+
+Recent Svelte releases warn that `use:` actions are deprecated. Existing code keeps working, but new code should use the attachment form. No import change is needed when migrating a call site.
 
 ## Options
 
@@ -43,6 +58,8 @@ Attach it with `use:tooltip`. The parameter is `TooltipParams`, which is `string
 ```ts
 import type {
 	TooltipParams,
+	TooltipParamsSource,
+	TooltipAttachment,
 	TooltipOptions,
 	TooltipPlacement,
 	TooltipTheme,
@@ -60,6 +77,8 @@ Definitions in brief:
 * `TooltipTheme`: partial object with the fields listed in [Theming](theming.md). Every field is optional.
 * `TooltipOptions`: the full options object. Only `content` is required.
 * `TooltipParams`: `string | TooltipOptions`.
+* `TooltipParamsSource`: `TooltipParams` or a getter `() => TooltipParams | undefined`. This is the input type of the attachment factory.
+* `TooltipAttachment`: the attachment returned by the factory, `(node: HTMLElement) => void | (() => void)`. It matches the `Attachment<HTMLElement>` shape from `svelte/attachments` and is defined locally so the published types also resolve on Svelte versions before 5.29.
 * `ResolvedTooltipOptions`: the options object after defaults are applied. Exported for library authors and tests. Most applications never need it.
 
 ## Theme helpers
@@ -75,11 +94,19 @@ import { lightTheme, darkTheme, detectDarkMode, resolveTheme } from 'svelte-tool
 
 ## Lifecycle
 
-The action follows the standard Svelte action contract:
+Attachment form:
+
+* Setup runs in the browser only. Without `document` or `window`, setup does nothing and the returned teardown is a no-op.
+* In getter form, a nested effect reads the getter and calls the internal update path when the returned params change. A visible tooltip receives the new content, theme, arrow state, classes, and position without the instance being recreated.
+* The teardown returned to Svelte clears timers and observers, removes the panel without firing `onHide`, removes the `aria-describedby` link, removes a native anchor name if one was set, and detaches every listener. It runs when the element is removed, and also before the attachment re-runs in plain value form.
+
+Legacy action form:
 
 * Setup runs in the browser only. Without `document` or `window`, setup returns a no-op `update` and `destroy`.
-* `update(newParams)` replaces the options. A visible tooltip receives the new content, theme, arrow state, classes, and position.
-* `destroy()` clears timers and observers, removes the panel without firing `onHide`, removes the `aria-describedby` link, removes a native anchor name if one was set, and detaches every listener. Hiding a tooltip also removes its `aria-describedby` link when the hide begins.
+* `update(newParams)` replaces the options, with the same in-place behavior as the getter form above.
+* `destroy()` performs the same silent teardown as the attachment teardown.
+
+Hiding a tooltip also removes its `aria-describedby` link when the hide begins, in both forms.
 
 ## Panel DOM and CSS hooks
 

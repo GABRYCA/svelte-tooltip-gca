@@ -39,7 +39,8 @@ export interface TooltipTheme {
 }
 
 /**
- * Full configuration object accepted by `use:tooltip`.
+ * Full configuration object accepted by the `tooltip` attachment and the
+ * legacy `use:tooltip` action.
  */
 export interface TooltipOptions {
 	content: string;
@@ -80,9 +81,31 @@ export interface TooltipOptions {
 }
 
 /**
- * Parameters accepted by the `tooltip` action.
+ * Parameters accepted by `tooltip`: a plain text string, or a full options
+ * object. The same value works with the attachment factory
+ * (`{@attach tooltip(...)}`, Svelte 5.29 and newer) and with the legacy
+ * action (`use:tooltip={...}`, all Svelte 5 versions).
  */
 export type TooltipParams = string | TooltipOptions;
+
+/**
+ * Accepted input for the `tooltip` attachment factory: either a fixed
+ * `TooltipParams` value, or a getter function that returns the current
+ * params. The getter form is recommended for reactive params because updates
+ * are applied in place (like the legacy action `update` call) instead of
+ * recreating the tooltip instance on every change.
+ */
+export type TooltipParamsSource = TooltipParams | (() => TooltipParams | undefined);
+
+/**
+ * Attachment returned by the `tooltip` factory. Structurally identical to
+ * `Attachment<HTMLElement>` from `svelte/attachments` (Svelte 5.29 and
+ * newer), defined locally so this package's types also resolve against
+ * earlier Svelte 5 versions that only have the legacy action form.
+ */
+export interface TooltipAttachment {
+	(node: HTMLElement): void | (() => void);
+}
 
 /** Resolved options after defaults are applied. */
 export interface ResolvedTooltipOptions {

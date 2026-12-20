@@ -1,7 +1,7 @@
 {
 	"name": "svelte-tooltip-gca",
-	"version": "1.1.2",
-	"description": "Modern, theme-aware tooltip action for Svelte 5 with auto light/dark themes and mobile-friendly",
+	"version": "1.2.0",
+	"description": "Modern, theme-aware tooltip attachment for Svelte 5 with auto light/dark themes and mobile-friendly",
 	"license": "MIT",
 	"author": {
 		"name": "AnonymousGCA",
@@ -58,7 +58,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^26.6.12",
 		"publint": "^0.3.25",
-		"svelte": "^5.61.1",
+		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.1",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.4"
@@ -70,6 +70,7 @@
 		"tooltip",
 		"action",
 		"use:tooltip",
+		"attachment",
 		"popover",
 		"anchor-positioning",
 		"dark-mode",

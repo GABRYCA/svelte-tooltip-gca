@@ -2,13 +2,13 @@
 
 <img src="static/showcase.gif" width="1100" alt="Showcase of svelte-tooltip-gca: tooltips appearing on all four placements with a custom Svelte orange theme">
 
-Modern, theme-aware tooltips for **Svelte 5** as a simple action:
+Modern, theme-aware tooltips for **Svelte 5** as a simple attachment:
 
 ```svelte
-<button use:tooltip={'Hello world'}>Hover me</button>
+<button {@attach tooltip('Hello world')}>Hover me</button>
 ```
 
-- **Svelte 5** action (`use:tooltip`)
+- **Svelte 5** attachment (`{@attach tooltip(...)}`)
 - **Auto light and dark** theme detection
 - **Custom themes** via a plain object
 - **Desktop and mobile friendly** (hover, focus, tap, long-press)
@@ -42,6 +42,8 @@ bun add svelte-tooltip-gca
 
 Peer dependency: `svelte` ^5.0.0. Zero runtime dependencies. Works on Node.js (npm) and Bun; the toolchain is validated on Bun 1.4.5 and Node.js 25+.
 
+The attachment syntax shown here requires Svelte ^5.29.0. On older Svelte 5 versions the legacy `use:tooltip={...}` action form still works with this package, and it keeps working on current versions too (with a deprecation warning from the Svelte compiler). Migrating an existing call site is a one-line syntax change: `use:tooltip={value}` becomes `{@attach tooltip(value)}`.
+
 ---
 
 ## Quick start
@@ -51,14 +53,14 @@ Peer dependency: `svelte` ^5.0.0. Zero runtime dependencies. Works on Node.js (n
   import { tooltip } from 'svelte-tooltip-gca';
 </script>
 
-<button use:tooltip={'Saved!'}>Save</button>
+<button {@attach tooltip('Saved!')}>Save</button>
 
 <button
-  use:tooltip={{
+  {@attach tooltip({
     content: 'Delete permanently',
     placement: 'right',
     delay: 200
-  }}
+  })}
 >
   Delete
 </button>
@@ -76,7 +78,19 @@ Start with the [introduction](docs/index.md) or jump straight to [Getting starte
 
 ## Options
 
-`use:tooltip` accepts a **string** or an **options object**:
+`tooltip(...)` accepts a **string** or an **options object**. Pass a fixed value for static tooltips:
+
+```svelte
+<button {@attach tooltip({ content: label, placement: 'right' })}>Save</button>
+```
+
+For reactive params that change while a tooltip may be open, pass a getter instead. Updates are then applied in place, without recreating the tooltip, exactly like the legacy action `update` call:
+
+```svelte
+<button {@attach tooltip(() => ({ content: label, disabled: busy }))}>Save</button>
+```
+
+With a plain value form, reactive reads in the expression (for example a changing label variable) recreate the attachment when they change, following standard Svelte attachment semantics. The getter form is the recommended equivalent of the old action update behavior.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -112,11 +126,11 @@ perpendicular sides):
 
 ```svelte
 <button
-  use:tooltip={{
+  {@attach tooltip({
     content: 'I flip to the other side when space is tight',
     placement: 'top',
     overflowBehavior: 'flip'
-  }}
+  })}
 >
   Legacy flip
 </button>
@@ -150,7 +164,7 @@ API is unchanged.
 ### Auto (default)
 
 ```svelte
-<button use:tooltip={{ content: 'Follows page theme', theme: 'auto' }}>
+<button {@attach tooltip({ content: 'Follows page theme', theme: 'auto' })}>
   Auto
 </button>
 ```
@@ -165,8 +179,8 @@ Detection order:
 ### Force light or dark
 
 ```svelte
-<button use:tooltip={{ content: 'Dark panel for light pages', theme: 'light' }}>Light</button>
-<button use:tooltip={{ content: 'Light panel for dark pages', theme: 'dark' }}>Dark</button>
+<button {@attach tooltip({ content: 'Dark panel for light pages', theme: 'light' })}>Light</button>
+<button {@attach tooltip({ content: 'Light panel for dark pages', theme: 'dark' })}>Dark</button>
 ```
 
 ### Custom theme
@@ -185,7 +199,7 @@ Detection order:
   };
 </script>
 
-<button use:tooltip={{ content: 'Brand tip', theme: brand }}>
+<button {@attach tooltip({ content: 'Brand tip', theme: brand })}>
   Custom
 </button>
 ```
@@ -252,11 +266,16 @@ To enable Pages deployment, open repository Settings, then Pages, and set the so
 
 ## Release Notes
 
-### Unreleased
+### [1.2.0] - 2026-12-21
+
+#### Added
+
+- First-class Svelte attachment support. `tooltip(...)` now also works as an attachment factory for `{@attach tooltip(...)}` (Svelte 5.29 and newer), and a getter form `{@attach tooltip(() => options)}` updates a visible tooltip in place. The legacy `use:tooltip={...}` action form keeps working on all Svelte 5 versions for backwards compatibility, so no call site breaks. New exported types: `TooltipAttachment` and `TooltipParamsSource`.
 
 #### Changed
 
-- Updated dev dependencies (`@sveltejs/kit` 3.5.3, `svelte` 5.61.1, `svelte-check` 4.8.1, `vite` 8.4.4). TypeScript stays on the stable `^6.0.3` release while TypeScript 7.1 is available only as release candidates and `@sveltejs/package` still requires TypeScript 6.
+- The demo, documentation, and all examples now use the attachment form, and the demo theme toggle uses a `class` object instead of the deprecated `class:` directive. Builds and `svelte-check` now run without Svelte deprecation warnings.
+- Updated dev dependencies (`@sveltejs/kit` 3.5.3, `svelte` 5.63.0, `svelte-check` 4.8.1, `vite` 8.4.4). TypeScript stays on the stable `^6.0.3` release while TypeScript 7.1 is available only as release candidates and `@sveltejs/package` still requires TypeScript 6.
 
 ### [1.1.2] - 2026-12-12
 

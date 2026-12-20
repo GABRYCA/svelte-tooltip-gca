@@ -45,7 +45,7 @@ const rulesByLang: Record<string, Rule[]> = {
         {re: /<!--[\s\S]*?-->/y, type: "comment"},
         {re: /<\/?[A-Za-z][\w-]*/y, type: "tag"},
         {re: /\/?>/y, type: "tag"},
-        // Svelte/HTML attributes (use:tooltip, class:active, bind:value …)
+        // Svelte/HTML attributes ({@attach tooltip(...)}, class objects, bind:value …)
         {re: /[A-Za-z_][\w:.-]*(?=\s*=)/y, type: "attr"},
         ...scriptRules
     ],

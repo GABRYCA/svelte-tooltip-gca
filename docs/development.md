@@ -9,7 +9,7 @@ For maintainers and contributors working in this repository. End users need [Get
 
 | Path | Purpose |
 | --- | --- |
-| `src/lib` | Published npm package. The `tooltip` action and its helpers. Changes here ship to npm. |
+| `src/lib` | Published npm package. The `tooltip` attachment factory (with the legacy action form) and its helpers. Changes here ship to npm. |
 | `src/routes` | Prerendered SvelteKit demo and documentation site. Deployed to GitHub Pages. Changes here affect only the demo. |
 | `scripts/generate-ai-docs.mjs` | Generates `static/llms.txt` and `static/llms-full.txt` from `package.json`, `src/routes/seo.ts`, and tables maintained in the script. |
 | `static` | Demo assets plus generated documentation files. Do not hand-edit the generated `.txt` files. Regenerate them. |
@@ -39,16 +39,17 @@ Prefer npm. Continuous integration installs with `npm ci` from `package-lock.jso
 ## Toolchain constraints
 
 * SvelteKit 3 configuration lives on the `sveltekit({...})` Vite plugin in `vite.config.ts`. There is intentionally no `svelte.config.js`.
-* Runes are forced for all non-`node_modules` files. `src/lib/tooltip.svelte.ts` is a runes module (the action), not a component. Keep the filename.
+* Runes are forced for all non-`node_modules` files. `src/lib/tooltip.svelte.ts` is a runes module (the attachment factory and legacy action core), not a component. Keep the filename.
 * Internal imports in `src/lib` use relative `.js` extensions for NodeNext module resolution. Do not rewrite them to `.ts` specifiers. Demo code in `src/routes` imports the library through the `#lib` package import instead.
 * `tsconfig.json` extends `$app/tsconfig`, so `svelte-kit sync` must run first. Every script above already does this.
 * TypeScript stays on the stable 6.x line (`^6.0.3`). SvelteKit 3.5 and later can generate route types and validate `tsconfig.json` with TypeScript 6, with TypeScript 7.1 or later, or with `tsrs`, and `svelte-check` 4.8.1 accepts those versions too (the TypeScript 7 checker mode is experimental and runs through `--tsgo` plus `@sveltejs/ts-content-mapper`). Two blockers keep this repository on stable TypeScript 6 for now: TypeScript 7.1 has no stable release yet (the latest stable is 7.0.2, below the required 7.1 minimum, and `tsrs` is published as `7.1.0-rc.5`), and `@sveltejs/package` 3.0.3 declares peer `typescript` `^6.0.0` and uses the full compiler API for declaration emit, which the TypeScript 7 package no longer ships. The experimental `tsrs` wiring was verified locally (the check passes, and a deliberate type error in a `.svelte` file is reported) but was removed again to stay on stable releases only. Recheck the TypeScript 7.1 stable release and the `@sveltejs/package` peer range before moving TypeScript.
 * `base` is empty in dev. Production builds read `BASE_PATH` from the environment and it must start with `/`. CI sets `/svelte-tooltip-gca`.
-* The library keeps zero runtime dependencies, peer `svelte` `^5.0.0`, and `sideEffects: false`. Do not add runtime dependencies for the published package.
+* The library keeps zero runtime dependencies, peer `svelte` `^5.0.0`, and `sideEffects: false`. Do not add runtime dependencies for the published package. The peer range stays at `^5.0.0` because the library runtime does not need attachment-only APIs: the factory is a plain function returning a teardown, and the `TooltipAttachment` type is defined locally in `src/lib/types.ts`. Attachment syntax in consumer code is gated by the consumer Svelte version (5.29 and newer), while the legacy `use:tooltip` form keeps working on every Svelte 5 version. Do not add a `use:` directive anywhere in this repository, and use `class` objects instead of `class:` directives, so `npm run check` stays free of deprecation warnings.
 
 ## Behaviour to preserve
 
-* The action is an SSR-safe no-op without `document` or `window`, with lazy feature detection. Prerendering and Bun or Node imports must never crash.
+* The attachment and legacy action are SSR-safe no-ops without `document` or `window`, with lazy feature detection. Prerendering and Bun or Node imports must never crash. In getter form the initial params are read with `untrack` and later changes flow through a nested `$effect` into the same internal update path, so attachments must not be recreated just because reactive params changed.
+* Keep both public forms working when touching `tooltip.svelte.ts`: `tooltip(params)` and `tooltip(() => params)` return an attachment, while `tooltip(node, params)` remains the legacy action signature. The overloads are told apart by checking whether the first argument is a DOM element.
 * CSS is injected once through `ensureStyles()` in `src/lib/styles.ts`. The panel DOM is imperative, not Svelte components.
 * Native CSS anchor positioning is a progressive enhancement over the JS engine in `src/lib/position.ts`. Native mode hands control back to JS when layout degenerates. Keep that handback intact when touching positioning code.
 * The published entry point is `src/lib/index.ts`. New runtime exports change the public API and require documentation plus changelog updates in the same change.

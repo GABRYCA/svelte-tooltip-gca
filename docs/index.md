@@ -1,9 +1,9 @@
 ﻿---
 title: Introduction
-description: Documentation for the svelte-tooltip-gca Svelte 5 tooltip action. Installation, API reference, theming, placement, touch behaviour, accessibility, examples, and troubleshooting.
+description: Documentation for the svelte-tooltip-gca Svelte 5 tooltip attachment. Installation, API reference, theming, placement, touch behaviour, accessibility, examples, and troubleshooting.
 ---
 
-Documentation for `svelte-tooltip-gca` version 1.1.2. The package is a tooltip action for Svelte 5. You attach it to any element with `use:tooltip` and pass either a string or an options object.
+Documentation for `svelte-tooltip-gca` version 1.2.0. The package is a tooltip attachment for Svelte 5. You attach it to any element with `{@attach tooltip(...)}` and pass either a string, an options object, or a getter that returns the current params. The legacy `use:tooltip={...}` action form also keeps working on every Svelte 5 version.
 
 ## Start here
 
@@ -25,10 +25,10 @@ Read this section first, then open only the file you need.
 Canonical facts:
 
 * Package name: `svelte-tooltip-gca`
-* Current version in this tree: `1.1.2`
+* Current version in this tree: `1.2.0`
 * Runtime dependencies: none
-* Peer dependency: `svelte` `^5.0.0`
-* Main export: the `tooltip` Svelte action, imported from `svelte-tooltip-gca`
+* Peer dependency: `svelte` `^5.0.0` (attachment syntax in your code needs `^5.29.0`. The legacy `use:tooltip` form works on all Svelte 5 versions)
+* Main export: the `tooltip` attachment factory, imported from `svelte-tooltip-gca`. The same function also works as the legacy action
 * Works with: SvelteKit, Vite, and plain Svelte 5 applications
 * Supported consumer runtimes: Node.js through npm, and Bun
 * Licence: MIT
@@ -40,18 +40,18 @@ Minimal correct usage:
 	import { tooltip } from 'svelte-tooltip-gca';
 </script>
 
-<button use:tooltip={'Hello world'}>Hover me</button>
+<button {@attach tooltip('Hello world')}>Hover me</button>
 ```
 
 Options object form (use this form for anything beyond plain text):
 
 ```svelte
 <button
-	use:tooltip={{
+	{@attach tooltip({
 		content: 'Delete permanently',
 		placement: 'right',
 		delay: 200
-	}}
+	})}
 >
 	Delete
 </button>
@@ -64,7 +64,9 @@ Rules that prevent most mistakes:
 * `html: true` inserts raw markup. Use it only for trusted strings that contain no user input.
 * The panel is non-interactive. It has `pointer-events: none`, so users cannot hover, click, or select text inside it.
 * Light and dark theme names describe the page they suit. The `lightTheme` panel is dark, and the `darkTheme` panel is light, so the tooltip contrasts its surroundings. See [Theming](theming.md).
-* The action is a safe no-op during server rendering. It attaches only in the browser.
+* The attachment is a safe no-op during server rendering. It attaches only in the browser.
+* For reactive params that may change while a tooltip is open, pass a getter: `{@attach tooltip(() => options)}`. Updates are applied in place instead of recreating the tooltip. See [Getting started](getting-started.md).
+* The legacy `use:tooltip={...}` form still works on every Svelte 5 version, but recent Svelte releases warn that `use:` actions are deprecated. Migrate call sites to `{@attach tooltip(...)}` when you upgrade Svelte in your own app. No library change is needed for the migration.
 
 Where each question is answered:
 
